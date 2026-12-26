@@ -3,9 +3,9 @@
 Which countries are best positioned for an incoming "Age of Abundance"? This repository scores and ranks
 **45 economies** with two complementary approaches and combines them into a **50/50 blended consensus**:
 
-1. **4-Pillar Composite Abundance Score** (transparent, equal-weighted index)
+1. **4-Pillar Composite Abundance Score** (transparent weighted index: 35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities & Resource Security, 25% Education & Jobs)
 2. **Supervised ML Ensemble** (predicts log labour productivity, GDP per person employed)
-3. **Blended Consensus** = 0.5 x 4-Pillar Composite + 0.5 x Supervised Ensemble score
+3. **Blended Consensus** = 0.5 x primary 4-Pillar Composite (35/20/20/25) + 0.5 x Supervised Ensemble score
 
 There is no observed label for "reaching abundance", so every score is a proxy and should be read as such.
 
@@ -14,7 +14,18 @@ There is no observed label for "reaching abundance", so every score is a proxy a
 Each pillar is the equal-weighted mean of its positively oriented, standardized features (skewed
 non-negative features are `log1p`-transformed first; missing values are KNN-imputed, k = 5). Because the
 features are sign-aligned, a higher value on any feature never lowers its pillar. Each pillar is rescaled
-to 0-100, and the composite is the mean of the four pillars (25% each).
+to 0-100, and the primary composite combines them with these weights:
+
+| Pillar | Primary weight |
+|---|---:|
+| 1. Technology, AI & Innovation | 35% |
+| 2. Clean Energy & Institutions | 20% |
+| 3. Commodities & Resource Security | 20% |
+| 4. Education & Jobs | 25% |
+
+The primary composite is stored as `composite_primary` (rank `rank_primary`). The earlier equal weighting
+(25% per pillar, `composite_equal_25`) is kept as a sensitivity check. Spearman correlation between the
+35/20/20/25 and equal 25/25/25/25 composites: **0.993**.
 
 | Pillar | Features |
 |---|---|
@@ -24,7 +35,7 @@ to 0-100, and the composite is the mean of the four pillars (25% each).
 | 4. Education & Jobs | tertiary enrolment, government education expenditure (% GDP), mean years of schooling, labour force participation (15-64), employment rate, wage & salaried workers share |
 
 A population-residualized version (each pillar regressed on log10 population) is also reported, as is a
-sensitivity weighting with 40% on Pillar 1.
+sensitivity weightings: equal 25% per pillar, and 40% on Pillar 1 with 20% on each of the others.
 
 ## Supervised ML ensemble
 
@@ -36,25 +47,44 @@ prediction is rescaled to 0-100. The R^2-weighted ensemble reaches **LOOCV R^2 =
 The strongest global predictors are scientific articles per million, the wage & salaried workforce share,
 regulatory quality, internet penetration, researchers per million and electricity demand per capita.
 
-## Key results: Top 15 Blended Consensus
+## Key results: Top 10 primary 4-Pillar Composite (35/20/20/25)
 
-| Rank | Country | 4-Pillar Composite | Supervised Ensemble | Blended Score |
+| Rank | Country | Primary Composite | Equal 25/25/25/25 Rank | Shift vs Equal |
 |---:|---|---:|---:|---:|
-| 1 | Norway | 87.58 | 90.69 | 89.14 |
-| 2 | Denmark | 76.43 | 96.99 | 86.71 |
-| 3 | Australia | 87.44 | 77.47 | 82.46 |
-| 4 | Singapore | 60.09 | 100.00 | 80.04 |
-| 5 | Sweden | 80.32 | 78.22 | 79.27 |
-| 6 | Finland | 77.91 | 79.61 | 78.76 |
-| 7 | Switzerland | 71.92 | 85.21 | 78.56 |
-| 8 | Canada | 79.59 | 75.73 | 77.66 |
-| 9 | South Korea | 66.78 | 85.22 | 76.00 |
-| 10 | United States | 72.88 | 71.12 | 72.00 |
-| 11 | Ireland | 60.92 | 81.73 | 71.33 |
-| 12 | Netherlands | 63.88 | 78.59 | 71.23 |
-| 13 | United Kingdom | 64.86 | 77.24 | 71.05 |
-| 14 | New Zealand | 67.27 | 73.44 | 70.36 |
-| 15 | Belgium | 60.26 | 79.11 | 69.69 |
+| 1 | Norway | 88.09 | 1 | 0 |
+| 2 | Australia | 87.02 | 2 | 0 |
+| 3 | Sweden | 82.18 | 3 | 0 |
+| 4 | Denmark | 79.80 | 6 | +2 |
+| 5 | Canada | 79.19 | 4 | -1 |
+| 6 | Finland | 78.66 | 5 | -1 |
+| 7 | United States | 76.17 | 7 | 0 |
+| 8 | Switzerland | 75.96 | 8 | 0 |
+| 9 | South Korea | 72.80 | 10 | +1 |
+| 10 | Germany | 69.11 | 11 | +1 |
+
+## Key results: Top 15 Blended Consensus (50% primary 4-Pillar + 50% supervised ensemble)
+
+| Rank | Country | 4-Pillar Composite (35/20/20/25) | Supervised Ensemble | Blended Score |
+|---:|---|---:|---:|---:|
+| 1 | Norway | 88.09 | 90.69 | 89.39 |
+| 2 | Denmark | 79.80 | 96.99 | 88.40 |
+| 3 | Singapore | 65.52 | 100.00 | 82.76 |
+| 4 | Australia | 87.02 | 77.47 | 82.25 |
+| 5 | Switzerland | 75.96 | 85.21 | 80.59 |
+| 6 | Sweden | 82.18 | 78.22 | 80.20 |
+| 7 | Finland | 78.66 | 79.61 | 79.13 |
+| 8 | South Korea | 72.80 | 85.22 | 79.01 |
+| 9 | Canada | 79.19 | 75.73 | 77.46 |
+| 10 | United States | 76.17 | 71.12 | 73.64 |
+| 11 | Netherlands | 68.15 | 78.59 | 73.37 |
+| 12 | United Kingdom | 69.00 | 77.24 | 73.12 |
+| 13 | Ireland | 64.06 | 81.73 | 72.90 |
+| 14 | Belgium | 63.54 | 79.11 | 71.32 |
+| 15 | Germany | 69.11 | 73.07 | 71.09 |
+
+Spearman correlation between the primary 35/20/20/25 composite and the supervised ensemble: **0.779**.
+
+Top 5 major economies (population >= 15M) by Blended Consensus: Australia (82.25), South Korea (79.01), Canada (77.46), United States (73.64), Netherlands (73.37).
 
 Three broad paths reach the top: resource + clean-grid powerhouses (Norway, Australia, Canada), dense
 knowledge and AI hubs (Singapore, Switzerland, South Korea, Denmark), and frontier AI at scale (United States).
@@ -67,7 +97,7 @@ data/
   abundance_countries_with_commodities.csv dataset before the education & jobs pillar was added
   abundance_countries_clean.csv            audited, vintage-harmonized core dataset
   abundance_countries.csv                  original core dataset
-  abundance_timeline_4pillar_index.csv     precomputed 2015-2035 4-pillar timeline (historical + projection)
+  abundance_timeline_4pillar_index.csv     2015-2035 4-pillar timeline, composite recomputed with 35/20/20/25 weights
   audit_stale_values.csv                   log of stale (pre-2020) values set missing
   external/                                Global AI Index 2026 and IFR robot density inputs
   data_dictionary.md, sources.md           column definitions and sources
@@ -79,7 +109,7 @@ outputs/
   (everything else in outputs/ is generated by the pipeline)
 src/
   validate_data.py          148 automated data checks
-  four_pillar_model.py      4-pillar scores, bootstrap, population-residualized scores
+  four_pillar_model.py      4-pillar scores (primary 35/20/20/25 + equal sensitivity), bootstrap, population-residualized scores
   four_pillar_model_b.py    supervised models on the 23 pillar features (LOOCV)
   ensemble_blend.py         R^2-weighted supervised ensemble and 50/50 blended consensus
   render_clean_timelines.py clean 2015-2035 timeline charts

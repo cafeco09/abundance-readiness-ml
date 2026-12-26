@@ -179,6 +179,10 @@ def validate_edu_jobs(results_all):
         pillars = ["pillar1_tech_ai_innovation", "pillar2_clean_energy_institutions",
                    "pillar3_commodities_resource_security", "pillar4_education_jobs"]
         df = sc.assign(iso3=sc["iso3"])
+        if "composite_primary" in sc.columns:
+            primary = 0.35 * sc[pillars[0]] + 0.20 * sc[pillars[1]] + 0.20 * sc[pillars[2]] + 0.25 * sc[pillars[3]]
+            check("composite_primary == 0.35*P1 + 0.20*P2 + 0.20*P3 + 0.25*P4",
+                  close(sc["composite_primary"], primary, 1e-3))
         check("composite_equal_25 == mean of the four pillar sub-indices",
               close(sc["composite_equal_25"], sc[pillars].mean(axis=1), 1e-3))
         tech = 0.4 * sc[pillars[0]] + 0.2 * sc[pillars[1]] + 0.2 * sc[pillars[2]] + 0.2 * sc[pillars[3]]

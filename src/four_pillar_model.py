@@ -16,7 +16,9 @@ Method per pillar:
   equal-weighted mean of the pillar's z-scores -> rescale 0-100 across the 45 countries.
 Because every feature enters with a positive sign, a higher value of any pillar feature can never lower
 that pillar's sub-index (unlike unsupervised PCA, where mineral rents and ores exports loaded negatively).
-Composite = equal 25% weight per pillar. Sensitivity: 40% P1 + 20% each of P2-P4.
+Composite (primary) = 35% P1 Tech & AI + 20% P2 Clean Energy & Institutions + 20% P3 Commodities &
+Resource Security + 25% P4 Education & Jobs. Sensitivity checks: equal 25% per pillar, and
+40% P1 + 20% each of P2-P4.
 Population-residualized: each pillar's z-mean is regressed on log10(population); residuals are rescaled
 0-100 and averaged with the same weights.
 """
@@ -57,6 +59,8 @@ PILLARS = {
 }
 ALL_FEATURES = [f for v in PILLARS.values() for f in v]
 HARMONIZE = ALL_FEATURES + ["robot_density_per_10k", tm.TARGET_B, "gdp_per_capita_ppp", "unemployment_pct"]
+WEIGHTS_PRIMARY = {"pillar1_tech_ai_innovation": 0.35, "pillar2_clean_energy_institutions": 0.20,
+                   "pillar3_commodities_resource_security": 0.20, "pillar4_education_jobs": 0.25}
 WEIGHTS_EQUAL = {p: 0.25 for p in PILLARS}
 WEIGHTS_TECH = {"pillar1_tech_ai_innovation": 0.40, "pillar2_clean_energy_institutions": 0.20,
                 "pillar3_commodities_resource_security": 0.20, "pillar4_education_jobs": 0.20}
@@ -151,6 +155,8 @@ def main():
     scaled = pd.DataFrame({p: minmax(zm[p]) for p in PILLARS})
     for p in PILLARS:
         res[p] = scaled[p]
+    res["composite_primary"] = composite(scaled, WEIGHTS_PRIMARY)
+    res["rank_primary"] = rank(res["composite_primary"])
     res["composite_equal_25"] = composite(scaled, WEIGHTS_EQUAL)
     res["composite_tech40"] = composite(scaled, WEIGHTS_TECH)
     res["rank_equal_25"] = rank(res["composite_equal_25"])
@@ -162,10 +168,14 @@ def main():
     rscaled = pd.DataFrame({p: minmax(resid[p]) for p in PILLARS})
     for p in PILLARS:
         res[f"resid_{p}"] = rscaled[p]
+    res["resid_composite_primary"] = composite(rscaled, WEIGHTS_PRIMARY)
+    res["resid_rank_primary"] = rank(res["resid_composite_primary"])
     res["resid_composite_equal_25"] = composite(rscaled, WEIGHTS_EQUAL)
     res["resid_rank_equal_25"] = rank(res["resid_composite_equal_25"])
 
     major = (df["population"] >= 15_000_000).to_numpy()
+    res["major_rank_primary"] = np.nan
+    res.loc[major, "major_rank_primary"] = rank(res.loc[major, "composite_primary"])
     res["major_rank_equal_25"] = np.nan
     res.loc[major, "major_rank_equal_25"] = rank(res.loc[major, "composite_equal_25"])
     res["major_rank_tech40"] = np.nan
@@ -182,7 +192,7 @@ def main():
         # rescale with the bootstrap reference min/max
         zb = s.zmeans(df.iloc[idx])
         sc = pd.DataFrame({p: (z[p] - zb[p].min()) / (zb[p].max() - zb[p].min()) * 100 for p in PILLARS})
-        br[b] = rank(composite(sc, WEIGHTS_EQUAL))
+        br[b] = rank(composite(sc, WEIGHTS_PRIMARY))
     res["boot_rank_p05"] = np.percentile(br, 5, axis=0)
     res["boot_rank_p95"] = np.percentile(br, 95, axis=0)
     res["boot_prob_top10"] = (br <= 10).mean(axis=0)
@@ -192,7 +202,8 @@ def main():
     res = res.merge(prev_pca.rename(columns={"readiness_rank": "rank_pca_core_previous"}), on="iso3", how="left")
     comm = pd.read_csv(OUT / "commodities_model_a_comparison.csv")[["iso3", "rank_with_commodities"]]
     res = res.merge(comm.rename(columns={"rank_with_commodities": "rank_pca_with_commodities"}), on="iso3", how="left")
-    res = res.sort_values("rank_equal_25")
+    res["rank_shift_primary_vs_equal"] = res["rank_equal_25"] - res["rank_primary"]
+    res = res.sort_values("rank_primary")
     res.round(3).to_csv(OUT / "four_pillar_scores.csv", index=False)
 
     # monotonicity check: perturb each feature upward for each country; pillar must not decrease
@@ -210,12 +221,15 @@ def main():
         "pillars": PILLARS,
         "log1p_features": log_feats,
         "method": __doc__.strip().splitlines()[0],
+        "weights_primary": WEIGHTS_PRIMARY,
         "weights_equal": WEIGHTS_EQUAL, "weights_tech40": WEIGHTS_TECH,
         "pillar_monotonic_in_each_feature": mono,
         "pillar_correlations_spearman": scaled.corr(method="spearman").round(3).to_dict(),
         "composite_vs_log10_population": {
             "pearson": round(float(pearsonr(res["composite_equal_25"], np.log10(res["population"])).statistic), 4),
             "spearman": round(float(spearmanr(res["composite_equal_25"], np.log10(res["population"])).statistic), 4)},
+        "spearman_primary_vs_equal_25": round(float(spearmanr(res["rank_primary"], res["rank_equal_25"]).statistic), 4),
+        "spearman_primary_vs_tech40": round(float(spearmanr(res["rank_primary"], res["rank_tech40"]).statistic), 4),
         "spearman_equal_vs_tech40": round(float(spearmanr(res["rank_equal_25"], res["rank_tech40"]).statistic), 4),
         "spearman_equal_vs_previous_pca_core": round(float(spearmanr(res["rank_equal_25"], res["rank_pca_core_previous"]).statistic), 4),
         "spearman_equal_vs_pca_with_commodities": round(float(spearmanr(res["rank_equal_25"], res["rank_pca_with_commodities"]).statistic), 4),
@@ -224,6 +238,9 @@ def main():
     }
     top = lambda col, k=10: res.dropna(subset=[col]).sort_values(col).head(k)["country"].tolist()
     metrics["top10"] = {
+        "overall_primary": top("rank_primary"),
+        "major_economies_primary": top("major_rank_primary"),
+        "population_residualized_primary": top("resid_rank_primary"),
         "overall_equal_25": top("rank_equal_25"),
         "overall_tech40": top("rank_tech40"),
         "major_economies_equal_25": top("major_rank_equal_25"),
@@ -237,7 +254,8 @@ def main():
     (OUT / "four_pillar_metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
 
     pd.set_option("display.width", 250)
-    cols = ["rank_equal_25", "country", "composite_equal_25"] + list(PILLARS) + [
+    cols = ["rank_primary", "country", "composite_primary"] + list(PILLARS) + [
+        "rank_equal_25", "composite_equal_25", "rank_shift_primary_vs_equal", "major_rank_primary", "resid_rank_primary",
         "rank_tech40", "major_rank_equal_25", "resid_rank_equal_25", "boot_rank_p05", "boot_rank_p95", "boot_prob_top10",
         "rank_pca_core_previous", "rank_pca_with_commodities"]
     print(res[cols].round(1).to_string(index=False))

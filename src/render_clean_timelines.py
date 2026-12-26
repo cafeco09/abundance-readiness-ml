@@ -153,8 +153,8 @@ def render_panel(country_list, title, subtitle, out_path, y_pad_bottom=4.0, min_
     # Footnote
     fig.text(
         0.065, 0.02,
-        "Source: World Bank, Our World in Data, ILO & UNDP (22 yearly indicators across Tech/AI, Clean Energy & Institutions, Commodities, and Education & Jobs; equal 25% pillar weights).\n"
-        "Right-side labels show 2025 rank (#1–#10) and projected 2035 score. Projections extend each country's 2015–2025 linear trend (no uncertainty band or policy shocks).",
+        "Source: World Bank, Our World in Data, ILO & UNDP (22 yearly indicators across Tech/AI, Clean Energy & Institutions, Commodities, and Education & Jobs).\n"
+        "Pillar weights: 35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities, 25% Education & Jobs. Right-side labels: 2025 rank and projected 2035 score.",
         fontsize=8.8, color="#64748B", ha="left", va="bottom",
     )
 
@@ -163,13 +163,13 @@ def render_panel(country_list, title, subtitle, out_path, y_pad_bottom=4.0, min_
     plt.close(fig)
     print(f"Saved {out_path}")
 
-overall_top10 = scores.sort_values("rank_equal_25")["country"].head(10).tolist()
-major_top10 = scores[scores["population"] >= 15_000_000].sort_values("major_rank_equal_25")["country"].head(10).tolist()
+overall_top10 = scores.sort_values("rank_primary")["country"].head(10).tolist()
+major_top10 = scores[scores["population"] >= 15_000_000].sort_values("major_rank_primary")["country"].head(10).tolist()
 
 render_panel(
     overall_top10,
     "Age of Abundance Readiness Timeline: Overall Top 10 (2015–2035)",
-    "Equal-weighted 4-pillar composite (Tech & AI, Clean Energy & Institutions, Positive Commodity Security, Education & Jobs)",
+    "Weighted 4-pillar composite: 35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities, 25% Education & Jobs",
     OUT / "timeline_overall_top10_clean.png",
     y_pad_bottom=4.0,
     min_gap=2.2,
@@ -178,7 +178,7 @@ render_panel(
 render_panel(
     major_top10,
     "Age of Abundance Readiness Timeline: Major Economies ≥ 15M (2015–2035)",
-    "Top 10 economies with population ≥ 15M on the 4-pillar composite — Australia leads; US & South Korea accelerate",
+    "Population ≥ 15M · weighted 4-pillar composite: 35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities, 25% Education & Jobs",
     OUT / "timeline_major_economies_top10_clean.png",
     y_pad_bottom=4.0,
     min_gap=2.7,

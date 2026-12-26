@@ -36,6 +36,12 @@ m = df_blend.merge(
     on="iso3", how="left"
 ).sort_values("blended_rank").head(15).iloc[::-1].reset_index(drop=True)
 
+PILLAR_WEIGHTS = {
+    "pillar1_tech_ai_innovation": 0.35,
+    "pillar2_clean_energy_institutions": 0.20,
+    "pillar3_commodities_resource_security": 0.20,
+    "pillar4_education_jobs": 0.25,
+}
 pillars_meta = [
     ("pillar1_tech_ai_innovation", "Tech & AI", "#0B5FFF"),
     ("pillar2_clean_energy_institutions", "Clean Energy & Institutions", "#00897B"),
@@ -51,16 +57,16 @@ y = np.arange(len(m))
 left = np.zeros(len(m))
 
 for col, label, color in pillars_meta:
-    vals = m[col].values * 0.25  # equal 25% weight -> sums to composite_equal_25
+    vals = m[col].values * PILLAR_WEIGHTS[col]  # 35/20/20/25 weights -> sums to composite_primary
     bars = ax.barh(y, vals, left=left, height=0.64, color=color, edgecolor="white", linewidth=1.2, label=label, zorder=3)
     for i, (v, l) in enumerate(zip(vals, left)):
-        if v >= 6.5:
+        if v >= 5.0:
             ax.text(l + v / 2.0, i, f"{v:.1f}", color="white", fontsize=9.2, fontweight="bold", ha="center", va="center", zorder=4)
     left += vals
 
 # Total 4-pillar score on the right + blended rank on the left
 for i, row in m.iterrows():
-    tot = row["composite_equal_25"]
+    tot = row["composite_primary"]
     ax.text(tot + 1.1, i, f"{tot:.1f}  (Blended: {row['blended_score']:.1f})",
             fontsize=10.0, fontweight="bold", color="#0F172A", va="center", ha="left")
 
@@ -70,7 +76,7 @@ ax.set_yticklabels(ylabels, fontsize=11.3, fontweight="bold", color="#1E293B")
 ax.set_xlim(0, 114)
 ax.set_xticks(range(0, 105, 10))
 ax.tick_params(axis="x", labelsize=11, colors="#334155")
-ax.set_xlabel("Weighted Contribution to 4-Pillar Composite (max 25 pts per pillar)", fontsize=11.8, fontweight="bold", color="#1E293B", labelpad=8)
+ax.set_xlabel("Weighted Contribution to 4-Pillar Composite (max 35 / 20 / 20 / 25 pts per pillar)", fontsize=11.8, fontweight="bold", color="#1E293B", labelpad=8)
 
 ax.grid(axis="x", linestyle="-", linewidth=0.6, color="#E2E8F0", zorder=0)
 ax.grid(axis="y", visible=False)
@@ -80,7 +86,7 @@ ax.spines["right"].set_visible(False)
 ax.legend(loc="upper left", bbox_to_anchor=(-0.01, 1.095), ncol=4, frameon=False, fontsize=9.8, handletextpad=0.5, columnspacing=1.2)
 
 fig.text(0.055, 0.945, "4-Pillar Score Breakdown: Top 15 Blended Consensus Countries", fontsize=16.5, fontweight="bold", color="#0F172A")
-fig.text(0.055, 0.905, "Each colored segment shows that pillar's 25%-weighted points (summing to the 4-Pillar Composite); Blended Consensus score shown in parentheses",
+fig.text(0.055, 0.905, "Pillar weights: 35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities, 25% Education & Jobs · segments sum to the composite",
          fontsize=10.8, color="#475569")
 fig.text(0.055, 0.02,
          "Note: Countries are ordered by 50/50 Blended Consensus rank (#1–#15). Notice how Norway, Australia, and Canada get large orange Commodity blocks,\n"
