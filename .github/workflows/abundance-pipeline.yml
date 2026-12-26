@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   pipeline:
@@ -60,6 +60,18 @@ jobs:
 
       - name: Render executive-friendly quadrant chart
         run: python src/render_executive_quadrant.py
+
+      - name: Commit regenerated executive chart if the stored image differs
+        run: |
+          git add -f outputs/quadrant_executive_friendly.png
+          if git diff --cached --quiet -- outputs/quadrant_executive_friendly.png; then
+            echo "Executive chart already matches the regenerated PNG."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Store regenerated executive quadrant chart as a binary PNG"
+            git push origin HEAD:main
+          fi
 
       - name: Re-run validation including score checks
         run: python src/validate_data.py
