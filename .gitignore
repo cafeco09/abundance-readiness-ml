@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+
+# Generated pipeline outputs (CI uploads them as artifacts).
+# The committed comparison files below are inputs to the pipeline.
+outputs/*
+!outputs/before_commodities/
+outputs/before_commodities/*
+!outputs/before_commodities/all_countries_scored.csv
+!outputs/commodities_model_a_comparison.csv
+!outputs/commodities_model_b.csv

@@ -1,0 +1,4 @@
+iso3,column,issue,original_year,original_value,action
+GBR,researchers_per_million,stale (<2020),2017,4472.69,flagged stale; set missing in harmonized modeling column
+AUS,researchers_per_million,stale (<2020),2010,4568.57,flagged stale; set missing in harmonized modeling column
+BRA,researchers_per_million,stale (<2020),2014,903.201,flagged stale; set missing in harmonized modeling column

@@ -1,0 +1,65 @@
+name: Abundance readiness pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip list
+
+      - name: Validate data (148 checks)
+        run: python src/validate_data.py
+
+      - name: 4-pillar composite model
+        run: python src/four_pillar_model.py
+
+      - name: Supervised models on the 4-pillar features
+        run: python src/four_pillar_model_b.py
+
+      - name: Supervised ensemble and 50/50 blended consensus
+        run: python src/ensemble_blend.py
+
+      - name: Render clean timeline charts
+        run: python src/render_clean_timelines.py
+
+      - name: Render blended consensus chart
+        run: python src/render_clean_blend.py
+
+      - name: Render driver charts
+        run: python src/render_driver_charts.py
+
+      - name: Re-run validation including score checks
+        run: python src/validate_data.py
+
+      - name: List generated outputs
+        if: always()
+        run: ls -la outputs
+
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abundance-outputs
+          path: outputs/
+          if-no-files-found: error
