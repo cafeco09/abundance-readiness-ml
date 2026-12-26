@@ -1,5 +1,58 @@
 # Abundance Readiness ML
 
+## How Countries Are Reaching the Age of Abundance (Plain-English Guide)
+
+![Who Will Reach the Age of Abundance First?](outputs/quadrant_executive_friendly.png)
+
+**What does "Age of Abundance" mean?** It is a future in which artificial intelligence, robots, and plentiful
+clean energy make everyday goods, energy, and services dramatically cheaper and easier for people to get.
+Nobody can measure that future directly, so this project looks at the foundations countries are building today.
+
+**Getting there takes two different things:**
+
+1. **Ability to Build at Massive Scale.** Can a country build huge amounts of electricity, factories,
+   research labs, and AI infrastructure? This is about the *total* size of what a nation builds.
+2. **Everyday Readiness per Person.** Do ordinary citizens have clean power, digital connectivity,
+   good education, decent jobs, and reliable resources, so they can actually benefit?
+
+The chart above places 45 economies on these two measures. The dashed lines mark the middle of the group,
+which splits the chart into four paths.
+
+### The four paths
+
+**Front-Runners: strong on both.**
+United States, South Korea, Australia, Canada, Japan, France, Germany, Sweden, United Kingdom, Netherlands,
+Switzerland, Singapore, and Israel. They combine large national scale with high everyday readiness.
+The **United States leads overall**: it is #1 on the combined score because it pairs massive AI, power, and
+research scale (#2 in the world on scale) with high readiness per person (#7).
+
+**Ready per Person: excellent foundations, smaller national scale.**
+Norway, Denmark, Finland, Ireland, Austria, Belgium, New Zealand, Estonia, Slovenia, and Luxembourg.
+These countries have smaller populations, so they do not build on the factory scale of continents. But they
+lead in clean energy, education, institutions, and everyday readiness, which means their citizens can adopt
+and benefit quickly as global AI and clean technology scale up. **Norway ranks #1 per person.**
+(Switzerland is often grouped with these countries, but on the scale measure it sits just above the middle,
+so on this chart it falls among the Front-Runners.)
+
+**Mega Builders: huge scale, still catching up per person.**
+China, India, Brazil, Spain, Poland, Italy, Malaysia, Türkiye, Mexico, and Vietnam.
+They are building power stations, grids, factories, and engineering talent at remarkable speed.
+**China is #1 in physical scale** and **#1 in electricity added over the last five years**. India is #3 on scale
+and #2 in electricity added, and Brazil is #9 on scale. Their main challenge is raising everyday readiness
+per person across very large populations: China is #32 per person, Brazil #37, and India #45.
+
+**Still Building: working on both fronts.**
+United Arab Emirates, Czechia, Saudi Arabia, Hungary, Portugal, Greece, Chile, Thailand, Slovakia,
+Indonesia, Qatar, and South Africa. These economies are expanding power and industry while strengthening
+education, jobs, and digital foundations.
+
+*A note on the "average" lines:* they mark the median, the middle country of the 45, not a pass mark.
+Countries close to a line could move between paths with small changes.
+
+The technical details, data, and full rankings follow below.
+
+---
+
 Which countries are best positioned for an incoming "Age of Abundance"? This repository scores and ranks
 **45 economies** with two complementary approaches and combines them into a **50/50 blended consensus**:
 

@@ -13,3 +13,5 @@ outputs/before_commodities/*
 !outputs/before_commodities/all_countries_scored.csv
 !outputs/commodities_model_a_comparison.csv
 !outputs/commodities_model_b.csv
+# Executive chart embedded in README.md
+!outputs/quadrant_executive_friendly.png
