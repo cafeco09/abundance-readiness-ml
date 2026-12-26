@@ -84,18 +84,42 @@ def load() -> pd.DataFrame:
     return df
 
 
+SQRT_FEATURES = {"cereal_production_kg_per_capita"}
+ASINH50_FEATURES = {"energy_self_sufficiency_pct"}
+
+
+def asinh50(x):
+    return np.arcsinh(np.asarray(x, dtype=float) / 50.0)
+
+
 def log_choice(df: pd.DataFrame, features: list[str]) -> tuple[list[str], list[dict]]:
     chosen, rows = [], []
     for f in features:
         x = df[f].astype(float).dropna()
         s = float(skew(x, bias=False))
         nonneg = bool((x >= 0).all())
-        use = nonneg and s > 0.75
-        if use:
+        if f in SQRT_FEATURES:
+            tname = "sqrt"
+            xt = np.sqrt(x)
+            use = False
+        elif f in ASINH50_FEATURES:
+            tname = "asinh50"
+            xt = asinh50(x)
+            use = False
+        elif nonneg and s > 0.75:
+            tname = "log1p"
+            xt = np.log1p(x)
+            use = True
             chosen.append(f)
+        else:
+            tname = "none"
+            xt = x
+            use = False
         rows.append({"feature": f, "n": int(len(x)), "missing": int(df[f].isna().sum()), "min": round(float(x.min()), 4),
                      "skew_raw": round(s, 3),
                      "skew_log1p": round(float(skew(np.log1p(x), bias=False)), 3) if nonneg else None,
+                     "transform_applied": tname,
+                     "skew_after_transform": round(float(skew(xt, bias=False)), 3),
                      "log1p_applied": use,
                      "pillar": next((p for p, v in PILLARS.items() if f in v), "")})
     return chosen, rows
@@ -119,7 +143,11 @@ class PillarScorer:
     def _log(self, df, feats):
         X = df[feats].astype(float).copy()
         for f in feats:
-            if f in self.log_features:
+            if f in SQRT_FEATURES:
+                X[f] = np.sqrt(X[f])
+            elif f in ASINH50_FEATURES:
+                X[f] = asinh50(X[f])
+            elif f in self.log_features:
                 X[f] = np.log1p(X[f])
         return X
 

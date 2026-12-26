@@ -46,8 +46,8 @@ SEED = 42
 SCALE_FEATURES = [
     "electricity_generation_twh",
     "electricity_generation_added_5y_twh",
-    "manufacturing_value_added_usd",
-    "high_tech_exports_usd",
+    "manufacturing_value_added_const2015_usd",
+    "high_tech_exports_const2015_usd",
     "rd_capital_usd_ppp",
     "global_ai_index_2026",
 ]

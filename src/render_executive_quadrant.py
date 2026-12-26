@@ -118,7 +118,7 @@ for _, row in df[mask_feat].iterrows():
 for c, note, dy_note in [
     ("United States", "#1 overall: strong on both", 2.0),
     ("China", "#1 in power & factory scale", 2.4),
-    ("Norway", "#1 per-person readiness", -1.4),
+    ("Norway", "#2 per-person (#1 in Ready per Person)", -1.4),
 ]:
     row = df[df["country"] == c].iloc[0]
     dx, dy, ha = FEATURED[c]

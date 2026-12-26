@@ -66,6 +66,14 @@ FEATURES_B = [f for f in FEATURES_A if f not in LEAKY_FOR_B]
 FEATURES_B_WITH_ROBOTS = FEATURES_B + ["robot_density_per_10k"]
 
 # Right-skewed, strictly positive magnitude variables are log-transformed before scaling.
+SQRT_FEATURES = ["cereal_production_kg_per_capita"]
+ASINH50_FEATURES = ["energy_self_sufficiency_pct"]
+
+
+def asinh50(x):
+    return np.arcsinh(np.asarray(x, dtype=float) / 50.0)
+
+
 LOG_FEATURES = ["researchers_per_million", "scientific_articles_per_million", "robot_density_per_10k",
                 "electricity_demand_kwh_per_capita", "gdp_per_capita_ppp", "fixed_broadband_per_100"]
 
@@ -86,25 +94,32 @@ SHORT = {
 }
 
 
-def make_log_only(features: list[str]) -> ColumnTransformer:
-    """Log transform only; leaves NaN in place so XGBoost/LightGBM use native missing handling."""
-    log_cols = [f for f in features if f in LOG_FEATURES]
+def _build_transform_ct(features: list[str]) -> ColumnTransformer:
+    log_cols = [f for f in features if f in LOG_FEATURES and f not in SQRT_FEATURES and f not in ASINH50_FEATURES]
+    sqrt_cols = [f for f in features if f in SQRT_FEATURES]
+    asinh_cols = [f for f in features if f in ASINH50_FEATURES]
+    transformers = []
+    if log_cols:
+        transformers.append(("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one"), log_cols))
+    if sqrt_cols:
+        transformers.append(("sqrt", FunctionTransformer(np.sqrt, feature_names_out="one-to-one"), sqrt_cols))
+    if asinh_cols:
+        transformers.append(("asinh50", FunctionTransformer(asinh50, feature_names_out="one-to-one"), asinh_cols))
     return ColumnTransformer(
-        [("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one"), log_cols)],
+        transformers,
         remainder="passthrough",
         verbose_feature_names_out=False,
     )
+
+
+def make_log_only(features: list[str]) -> ColumnTransformer:
+    """Apply skew transforms only; leaves NaN in place so XGBoost/LightGBM use native missing handling."""
+    return _build_transform_ct(features)
 
 
 def make_preprocessor(features: list[str]) -> Pipeline:
-    log_cols = [f for f in features if f in LOG_FEATURES]
-    logger = ColumnTransformer(
-        [("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one"), log_cols)],
-        remainder="passthrough",
-        verbose_feature_names_out=False,
-    )
     return Pipeline([
-        ("log", logger),
+        ("log", _build_transform_ct(features)),
         ("impute", KNNImputer(n_neighbors=5)),
         ("scale", StandardScaler()),
     ])

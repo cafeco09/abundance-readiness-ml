@@ -1,26 +1,26 @@
-country_ifr_label,iso3,robot_density_2025,note
-Rep. of Korea,KOR,1066,
-Singapore,SGP,873,
-Germany,DEU,469,
-Japan,JPN,452,
-Sweden,SWE,392,
-Denmark,DNK,352,
-Slovenia,SVN,340,
-United States,USA,323,
-Netherlands,NLD,310,
-Switzerland,CHE,307,
-Austria,AUT,304,
-Chinese Taipei,TWN,303,
-Italy,ITA,246,
-Canada,CAN,242,
-Czech Republic,CZE,228,
-Belgium and Luxembourg,BEL,215,IFR reports Belgium and Luxembourg jointly
-Belgium and Luxembourg,LUX,215,IFR reports Belgium and Luxembourg jointly
-Slovakia,SVK,210,
-France,FRA,197,
-China,CHN,193,
-Hungary,HUN,191,
-Finland,FIN,183,
-United Kingdom,GBR,106,Drives & Controls 24 Nov 2026 citing IFR World Robotics 2026
-Poland,POL,86,zrobotyzowany.pl 16 Dec 2026 citing IFR World Robotics 2026
-Mexico,MEX,64,IFR press release 12 Nov 2026
+country_ifr_label,iso3,robot_density_2025,data_year,report_edition,is_joint_reported,joint_reporting_group,note
+Rep. of Korea,KOR,1066,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Singapore,SGP,873,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Germany,DEU,469,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Japan,JPN,452,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Sweden,SWE,392,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Denmark,DNK,352,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Slovenia,SVN,340,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+United States,USA,323,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Netherlands,NLD,310,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Switzerland,CHE,307,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Austria,AUT,304,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Chinese Taipei,TWN,303,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Italy,ITA,246,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Canada,CAN,242,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Czech Republic,CZE,228,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Belgium and Luxembourg,BEL,215,2025,IFR World Robotics 2026,True,BEL+LUX,"IFR reports Belgium and Luxembourg jointly (215); IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Belgium and Luxembourg,LUX,215,2025,IFR World Robotics 2026,True,BEL+LUX,"IFR reports Belgium and Luxembourg jointly (215); IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Slovakia,SVK,210,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+France,FRA,197,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+China,CHN,193,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Hungary,HUN,191,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+Finland,FIN,183,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026), chart 'Robot density in the manufacturing industry 2025' (https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"
+United Kingdom,GBR,106,2025,IFR World Robotics 2026,False,,Drives & Controls (24 Nov 2026) citing IFR World Robotics 2026 (2025 data) (https://drivesncontrols.com/uk-industrial-robots-sales-slump-as-do-the-number-of-robots-in-use/)
+Poland,POL,86,2025,IFR World Robotics 2026,False,,zrobotyzowany.pl (16 Dec 2026) citing IFR World Robotics 2026 (2025 data)
+Mexico,MEX,64,2025,IFR World Robotics 2026,False,,"IFR World Robotics 2026 press release (12 Nov 2026, https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)"

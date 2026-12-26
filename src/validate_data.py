@@ -100,8 +100,10 @@ def validate_commodities(results_all):
         check(f"{col}_year equals latest year in raw snapshot", close(df[f"{col}_year"], exp_y))
     cer = pd.read_csv(ROOT / "raw" / "commodities" / "owid_cereal-production.csv")
     cl = cer.dropna(subset=["Code"]).sort_values("Year").groupby("Code").tail(1).set_index("Code")
-    exp = df["iso3"].map(lambda i: cl.loc[i, "Cereals - Production (tonnes)"] if i in cl.index else np.nan)
-    check("cereal_production_tonnes equals latest value in raw OWID snapshot", close(df["cereal_production_tonnes"], exp, 1e-5))
+    exp = df["iso3"].map(lambda i: 0.0 if i == "SGP" else (cl.loc[i, "Cereals - Production (tonnes)"] if i in cl.index else np.nan))
+    check("cereal_production_tonnes equals latest value in raw OWID snapshot (SGP=0.0 city-state)", close(df["cereal_production_tonnes"], exp, 1e-5))
+    check("sgp_cereal_zero_filled flags only SGP with 0.0 cereal",
+          (df["sgp_cereal_zero_filled"].astype(bool) == (df["iso3"] == "SGP")) & df["cereal_production_kg_per_capita"].notna())
 
     cols = list(raw_map) + ["energy_self_sufficiency_pct", "cereal_production_kg_per_capita"]
     for col in cols:
@@ -179,7 +181,9 @@ def validate_edu_jobs(results_all):
         pillars = ["pillar1_tech_ai_innovation", "pillar2_clean_energy_institutions",
                    "pillar3_commodities_resource_security", "pillar4_education_jobs"]
         df = sc.assign(iso3=sc["iso3"])
-        if "composite_primary" in sc.columns:
+        has_cp = "composite_primary" in sc.columns
+        check("composite_primary column present in four_pillar_scores.csv", pd.Series([has_cp] * len(sc)))
+        if has_cp:
             primary = 0.35 * sc[pillars[0]] + 0.20 * sc[pillars[1]] + 0.20 * sc[pillars[2]] + 0.25 * sc[pillars[3]]
             check("composite_primary == 0.35*P1 + 0.20*P2 + 0.20*P3 + 0.25*P4",
                   close(sc["composite_primary"], primary, 1e-3))
@@ -254,6 +258,20 @@ def validate_scale(results_all):
         check(f"{col}_year equals latest year in raw snapshot",
               close(df[f"{col}_year"], df["iso3"].map(lambda i: latest[i][0])))
 
+    defl_payload = json.loads((raw / "USA_NY.GDP.DEFL.ZS.json").read_text())
+    defl_raw = {int(r["date"]): float(r["value"]) for r in defl_payload[1] if r["value"] is not None}
+    defl_mult = {y: defl_raw[2015] / v for y, v in defl_raw.items()}
+    for nom, cst in [("manufacturing_value_added_usd", "manufacturing_value_added_const2015_usd"),
+                     ("high_tech_exports_usd", "high_tech_exports_const2015_usd")]:
+        exp_cst = [float(v) * defl_mult[int(y)] for v, y in zip(df[nom], df[f"{nom}_year"])]
+        check(f"{cst} equals nominal * USA GDP deflator (2015=100)", close(df[cst], pd.Series(exp_cst), 1e-5))
+        check(f"{cst} > 0", df[cst] > 0)
+    check("energy_5y_window_shifted flags exact 3 shifted countries (ARE, SAU, IDN)",
+          df["energy_5y_window_shifted"].astype(bool) == df["iso3"].isin(["ARE", "SAU", "IDN"]))
+    rd_std = (df["rd_base_year"] == 2018) & (df["rd_latest_year"] == 2023)
+    check("rd_5y_window_nonstandard flags all non-2018-2023 / missing R&D windows",
+          df["rd_5y_window_nonstandard"].astype(bool) == ~rd_std.fillna(False))
+
     payload = json.loads((raw / "NY.GDP.MKTP.PP.CD.json").read_text())
     gdp = {(row["countryiso3code"], int(row["date"])): float(row["value"]) for row in payload[1] if row["value"] is not None}
     exp_rd = [df.loc[k, "rd_expenditure_pct_gdp"] / 100.0 * gdp[(i, int(y))]
@@ -285,6 +303,103 @@ def validate_scale(results_all):
             mono = m.get("index_monotonic_in_each_feature", {})
             check("scale index monotonic in each scale feature",
                   pd.Series([bool(mono) and all(mono.values())] * len(sc)))
+
+
+def validate_timeline(results_all):
+    """Comprehensive checks for data/abundance_timeline_4pillar_index.csv (all 945 rows)."""
+    path = ROOT / "data" / "abundance_timeline_4pillar_index.csv"
+    if not path.exists():
+        results_all.append(("timeline: file exists", False, 0, ["missing"]))
+        return
+    tl = pd.read_csv(path)
+    base = pd.read_csv(ROOT / "data" / "abundance_countries_4pillar.csv")
+    n = len(tl)
+
+    def check_tl(name, ok):
+        ok = pd.Series(ok).reset_index(drop=True)
+        bad = tl.loc[~ok.to_numpy(), "iso3"].unique().tolist()
+        results_all.append(("timeline: " + name, bool(ok.all()), int(ok.sum()), bad))
+
+    check_tl("exact 945 rows (45 countries x 21 years 2015-2035)", pd.Series([n == 945] * max(n, 1)))
+    pairs = set(zip(tl["iso3"], tl["year"].astype(int)))
+    expected_pairs = {(iso, y) for iso in base["iso3"] for y in range(2015, 2036)}
+    check_tl("zero missing country-year pairs", pd.Series([pairs == expected_pairs] * n))
+
+    pillars = ["pillar1_tech_ai_innovation", "pillar2_clean_energy_institutions",
+               "pillar3_commodities_resource_security", "pillar4_education_jobs"]
+    check_tl("composite within documented fixed-reference bounds [-65, 110]",
+             (tl["composite"] >= -65.0) & (tl["composite"] <= 110.0))
+    for col in pillars:
+        check_tl(f"{col} within documented fixed-reference bounds [-65, 110] (historical 2015-2025)",
+                 (tl[col].isna() & (tl["kind"] == "projected")) | ((tl[col] >= -65.0) & (tl[col] <= 110.0)))
+    ref2025 = tl[tl["year"] == 2025]
+    for col in pillars:
+        ok25 = (ref2025[col] >= -1e-6) & (ref2025[col] <= 100.0 + 1e-6)
+        results_all.append((f"timeline: 2025 reference year {col} within [0, 100]",
+                            bool(ok25.all()), int(ok25.sum()), ref2025.loc[~ok25, "iso3"].tolist()))
+
+    check_tl("n_carried_forward <= 15", tl["n_carried_forward"].fillna(0) <= 15)
+    check_tl("heavy_carry_forward_flag == (n_carried_forward >= 8)",
+             tl["heavy_carry_forward_flag"].astype(bool) == (tl["n_carried_forward"].fillna(0) >= 8))
+
+    tl_s = tl.sort_values(["iso3", "year"]).reset_index(drop=True)
+    comp_dy = tl_s.groupby("iso3")["composite"].diff()
+    check_tl("zero YoY |delta| >= 8 jumps in composite", comp_dy.isna() | (comp_dy.abs() < 8.0))
+    jump_expected = pd.Series(False, index=tl_s.index)
+    for col in ["composite"] + pillars:
+        jump_expected |= (tl_s.groupby("iso3")[col].diff().abs() >= 8.0)
+    check_tl("yoy_jump_ge8_flag matches all |delta| >= 8 rows across composite & pillars",
+             tl_s["yoy_jump_ge8_flag"].astype(bool) == jump_expected)
+
+
+def validate_semantic_sanity(results_all):
+    """Semantic/sanity checks on abundance_countries_full.csv, external tables, and integer year formatting."""
+    full_path = ROOT / "data" / "abundance_countries_full.csv"
+    df = pd.read_csv(full_path)
+
+    def check_s(name, ok):
+        ok = pd.Series(ok).reset_index(drop=True)
+        bad = df.loc[~ok.to_numpy(), "iso3"].tolist()
+        results_all.append(("sanity: " + name, bool(ok.all()), len(df) - len(bad), bad))
+
+    # Known negative energy_self_sufficiency_pct (entrepôt/net importers SGP, LUX) bounded > -250%
+    neg_ess = df["energy_self_sufficiency_pct"] < 0
+    check_s("negative energy_self_sufficiency_pct only in expected entrepot/importers (SGP, LUX) and > -250%",
+            (~neg_ess) | (df["iso3"].isin(["SGP", "LUX"]) & (df["energy_self_sufficiency_pct"] > -250.0)))
+
+    # Gross tertiary enrollment >100% plausible (< 200%)
+    check_s("tertiary_enrollment_gross_pct within plausible UNESCO gross range (0, 200)",
+            (df["tertiary_enrollment_gross_pct"] > 0) & (df["tertiary_enrollment_gross_pct"] < 200.0))
+
+    # Extreme CAGRs finite and bounded (< 150%)
+    for c in [col for col in df.columns if "cagr" in col.lower()]:
+        check_s(f"{c} finite and bounded in (-100, 150)",
+                df[c].isna() | ((df[c] > -100.0) & (df[c] < 150.0)))
+
+    # Country name standardization (Türkiye, no Turkiye drift)
+    check_s("standardized country spelling (Türkiye, no Turkiye)",
+            ~df["country"].astype(str).str.contains("Turkiye", na=False))
+
+    # IFR external CSV cleanliness
+    ifr = pd.read_csv(ROOT / "data" / "external" / "ifr_robot_density_2025.csv")
+    results_all.append(("sanity: ifr_robot_density_2025.csv has zero blank notes",
+                        bool(ifr["note"].notna().all() and (ifr["note"].astype(str).str.strip() != "").all()),
+                        int(ifr["note"].notna().sum()), []))
+    joint_isos = set(ifr.loc[ifr["is_joint_reported"].astype(bool), "iso3"].tolist())
+    results_all.append(("sanity: ifr_robot_density_2025.csv flags BEL & LUX as joint-reported",
+                        joint_isos == {"BEL", "LUX"}, len(joint_isos), sorted(joint_isos ^ {"BEL", "LUX"})))
+    results_all.append(("sanity: ifr_robot_density_2025.csv clarifies 2025 data / 2026 edition",
+                        bool((ifr["data_year"] == 2025).all() and (ifr["report_edition"] == "IFR World Robotics 2026").all()),
+                        len(ifr), []))
+
+    # Clean integer formatting: zero '.0' float strings in year columns across key data CSVs
+    for fname in ["abundance_countries_clean.csv", "abundance_countries_4pillar.csv",
+                  "abundance_countries_full.csv", "abundance_timeline_4pillar_index.csv"]:
+        raw_df = pd.read_csv(ROOT / "data" / fname, dtype=str)
+        ycols = [c for c in raw_df.columns if c.lower() == "year" or c.lower().endswith("_year") or c.lower().endswith("_window_years")]
+        bad_cols = [c for c in ycols if raw_df[c].dropna().str.endswith(".0").any()]
+        results_all.append((f"sanity: {fname} has zero '.0' floats in {len(ycols)} year columns",
+                            len(bad_cols) == 0, len(ycols) - len(bad_cols), bad_cols))
 
 
 def main() -> int:
@@ -350,6 +465,8 @@ def main() -> int:
     validate_commodities(results)
     validate_edu_jobs(results)
     validate_scale(results)
+    validate_timeline(results)
+    validate_semantic_sanity(results)
 
     failed = 0
     for name, ok, n_ok, bad in results:
