@@ -1,6 +1,6 @@
 # Abundance Readiness ML
 
-## How Countries Are Reaching the Age of Abundance (Plain-English Guide)
+## How Countries Are Reaching the Age of Abundance
 
 ![Who Will Reach the Age of Abundance First?](outputs/quadrant_executive_friendly.png)
 
