@@ -54,3 +54,15 @@ report: Norway, Australia, Israel, UAE, Saudi Arabia, India, Spain, Ireland, Bra
 Estonia, Portugal, New Zealand, Thailand, Türkiye, Indonesia, South Africa, Chile, Qatar, Vietnam,
 Greece. Because this missingness is large, `src/train_models.py` reports two sensitivity checks:
 PCA without robot density, and PCA with median instead of KNN imputation.
+
+## Scale & Physical-AI track
+
+Snapshots saved under `raw/scale_physical_ai/` on 26 December 2026 (IST).
+
+| Indicator | Source | Snapshot |
+| --- | --- | --- |
+| Total electricity generation (TWh) | Our World in Data, electricity generation (Ember), https://ourworldindata.org/grapher/electricity-generation.csv | `raw/scale_physical_ai/owid_electricity-generation.csv` (copy of the snapshot already used in this project) |
+| Manufacturing, value added (current US$) | World Bank NV.IND.MANF.CD, https://api.worldbank.org/v2/country/all/indicator/NV.IND.MANF.CD (API last updated 2026-12-16) | `raw/scale_physical_ai/NV.IND.MANF.CD.json` |
+| High-technology exports (current US$) | World Bank TX.VAL.TECH.CD, https://api.worldbank.org/v2/country/all/indicator/TX.VAL.TECH.CD (API last updated 2026-12-16) | `raw/scale_physical_ai/TX.VAL.TECH.CD.json` |
+| GDP, PPP (current international $) | World Bank NY.GDP.MKTP.PP.CD, https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.PP.CD (API last updated 2026-12-16) | `raw/scale_physical_ai/NY.GDP.MKTP.PP.CD.json` |
+| Global AI Index 2026 | existing input, `data/external/global_ai_index_2026.csv` | unchanged |

@@ -86,3 +86,27 @@ Checked but not used: youth unemployment SL.UEM.1524.ZS (2025, complete, correla
 Four-pillar scoring (`src/four_pillar_model.py`): per pillar, selective log1p → KNN imputation (k=5) → z-standardise → equal-weighted mean of positively oriented z-scores → rescale 0–100. Composite = 25% per pillar; sensitivity = 40% pillar 1 + 20% each of pillars 2–4. Outputs: `outputs/four_pillar_scores.csv`, `outputs/four_pillar_metrics.json`, `outputs/four_pillar_skewness.csv`.
 
 Validation: `python src/validate_data.py` — 148/148 checks pass.
+
+## Scale & Physical-AI track — data/abundance_countries_full.csv
+
+Built by `src/build_scale_physical_ai.py` from `data/abundance_countries_4pillar.csv` plus snapshots in
+`raw/scale_physical_ai/`. All earlier columns are unchanged. Each new indicator has `<col>_year`.
+
+| Column | Unit | Source | Vintage in sample | Missing | Notes |
+| --- | --- | --- | --- | --- | --- |
+| electricity_generation_twh | TWh | Our World in Data electricity generation (Ember) | 2025 (42), 2024 (ARE, IDN, SAU) | 0/45 | Latest year is 2025 where published, otherwise 2024. log1p (skew 5.23). |
+| electricity_generation_added_5y_twh | TWh | Derived from the same OWID/Ember series | window ends 2025 (42) or 2024 (3); base year = end − 5 | 0/45 | generation(end) − generation(end − 5). Negative for 11 countries whose generation fell. Signed log sign(x)·log1p(|x|) because of negative values (skew 6.14 → −0.26). |
+| electricity_generation_added_5y_base_year | Year | Derived | 2020 (42), 2019 (3) | 0/45 | Start of the 5-year window. |
+| manufacturing_value_added_usd | current US$ | World Bank NV.IND.MANF.CD | 2025 (40), 2024 (3), 2023 (NZL), 2022 (CAN) | 0/45 | log1p (skew 4.62). |
+| high_tech_exports_usd | current US$ | World Bank TX.VAL.TECH.CD | 2025 (42), 2024 (QAT), 2023 (ARE, VNM) | 0/45 | Absolute value, unlike the existing high-tech share of manufactured exports. log1p (skew 4.19). |
+| rd_capital_usd_ppp | current international $ | Derived: rd_expenditure_pct_gdp / 100 × World Bank NY.GDP.MKTP.PP.CD in the same year | same year as R&D % GDP: 2020–2024 (2023 for 33) | 0/45 | log1p (skew 4.16). |
+| global_ai_index_2026 | 0–100 | Global AI Index 2026 (existing column) | 2026 | 1/45 (New Zealand) | Included as the AI & compute scale indicator. KNN-imputed (k=5) for New Zealand. log1p (skew 0.88). |
+
+Scale & Physical-AI Index (`src/scale_physical_ai_model.py`): transform → KNN imputation (k=5) → z-standardise →
+equal-weighted mean of the six indicators → rescale 0–100. Per-Capita Readiness = primary 35/20/20/25 composite.
+Dual-Track Combined Score = 50% Per-Capita Readiness + 50% Scale & Physical-AI Index.
+Outputs: `outputs/scale_physical_ai_scores.csv`, `outputs/scale_physical_ai_metrics.json`, `outputs/scale_physical_ai_skewness.csv`.
+
+Not included: country-level AI data-centre or compute counts. Epoch AI's AI data-centre dataset covers 101 of the
+largest sites (about 44% of estimated coverage), not a complete country table for all 45 economies, so it was not used.
+Robot density (`robot_density_per_10k`, observed for 24/45) is reported only as a sensitivity check.

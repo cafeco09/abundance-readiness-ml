@@ -191,6 +191,102 @@ def validate_edu_jobs(results_all):
             check(f"{pc} within 0-100", (sc[pc] >= -1e-9) & (sc[pc] <= 100 + 1e-9))
 
 
+def validate_scale(results_all):
+    """Checks for the Scale & Physical-AI track (data/abundance_countries_full.csv and its scores)."""
+    path = ROOT / "data" / "abundance_countries_full.csv"
+    if not path.exists():
+        return
+    df = pd.read_csv(path)
+    base = pd.read_csv(ROOT / "data" / "abundance_countries_4pillar.csv")
+    raw = ROOT / "raw" / "scale_physical_ai"
+
+    def check(name, ok):
+        ok = pd.Series(ok).reset_index(drop=True)
+        bad = df.loc[~ok.to_numpy(), "iso3"].tolist()
+        results_all.append(("scale: " + name, bool(ok.all()), len(df) - len(bad), bad))
+
+    check("45 countries, same set as 4-pillar file", pd.Series([len(df) == 45 and set(df.iso3) == set(base.iso3)] * len(df)))
+    a = df.sort_values("iso3").reset_index(drop=True)
+    b = base.sort_values("iso3").reset_index(drop=True)
+    same = pd.Series(True, index=a.index)
+    for c in base.columns:
+        if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c]):
+            same &= close(a[c], b[c], 1e-6)
+        else:
+            same &= (a[c].astype(str) == b[c].astype(str)) | (a[c].isna() & b[c].isna())
+    check("pre-existing 4-pillar columns unchanged", same)
+
+    scale_cols = ["electricity_generation_twh", "manufacturing_value_added_usd", "high_tech_exports_usd",
+                  "rd_capital_usd_ppp"]
+    for c in scale_cols + ["electricity_generation_added_5y_twh"]:
+        check(f"{c} present for all 45 countries", df[c].notna())
+        check(f"{c}_year >= 2020", df[f"{c}_year"] >= 2020)
+    for c in scale_cols:
+        check(f"{c} > 0", df[c] > 0)
+    check("electricity_generation_twh_year >= 2023", df["electricity_generation_twh_year"] >= 2023)
+    check("generation-added window is exactly 5 years",
+          df["electricity_generation_added_5y_twh_year"] - df["electricity_generation_added_5y_base_year"] == 5)
+
+    # agreement with raw snapshots
+    gen = pd.read_csv(raw / "owid_electricity-generation.csv")
+    piv = gen[gen["Code"].isin(df["iso3"])].pivot(index="Code", columns="Year", values="Total electricity")
+    exp_gen = [piv.loc[i, int(y)] for i, y in zip(df["iso3"], df["electricity_generation_twh_year"])]
+    check("electricity_generation_twh equals raw OWID/Ember snapshot", close(df["electricity_generation_twh"], pd.Series(exp_gen), 1e-6))
+    exp_add = [piv.loc[i, int(y)] - piv.loc[i, int(yb)] for i, y, yb in
+               zip(df["iso3"], df["electricity_generation_added_5y_twh_year"], df["electricity_generation_added_5y_base_year"])]
+    check("electricity_generation_added_5y_twh equals latest minus 5-years-earlier raw value",
+          close(df["electricity_generation_added_5y_twh"], pd.Series(exp_add), 1e-6))
+
+    def wb_latest(code):
+        payload = json.loads((raw / f"{code}.json").read_text())
+        best = {}
+        for row in payload[1]:
+            if row["value"] is not None:
+                i, y = row["countryiso3code"], int(row["date"])
+                if i not in best or y > best[i][0]:
+                    best[i] = (y, float(row["value"]))
+        return best
+
+    for col, code in [("manufacturing_value_added_usd", "NV.IND.MANF.CD"), ("high_tech_exports_usd", "TX.VAL.TECH.CD")]:
+        latest = wb_latest(code)
+        check(f"{col} equals latest value in raw World Bank snapshot {code}",
+              close(df[col], df["iso3"].map(lambda i: latest[i][1]), 1e-6))
+        check(f"{col}_year equals latest year in raw snapshot",
+              close(df[f"{col}_year"], df["iso3"].map(lambda i: latest[i][0])))
+
+    payload = json.loads((raw / "NY.GDP.MKTP.PP.CD.json").read_text())
+    gdp = {(row["countryiso3code"], int(row["date"])): float(row["value"]) for row in payload[1] if row["value"] is not None}
+    exp_rd = [df.loc[k, "rd_expenditure_pct_gdp"] / 100.0 * gdp[(i, int(y))]
+              for k, (i, y) in enumerate(zip(df["iso3"], df["rd_capital_usd_ppp_year"]))]
+    check("rd_capital_usd_ppp == rd_expenditure_pct_gdp / 100 * GDP PPP (same year)",
+          close(df["rd_capital_usd_ppp"], pd.Series(exp_rd), 1e-6))
+    check("rd_capital_usd_ppp_year == rd_expenditure_pct_gdp_year", df["rd_capital_usd_ppp_year"] == df["rd_expenditure_pct_gdp_year"])
+
+    scores = ROOT / "outputs" / "scale_physical_ai_scores.csv"
+    if scores.exists():
+        sc = pd.read_csv(scores).set_index("iso3").loc[df["iso3"].tolist()].reset_index()
+        fp_scores = pd.read_csv(ROOT / "outputs" / "four_pillar_scores.csv").set_index("iso3")
+        df = sc.assign(iso3=sc["iso3"])
+        for c in ["scale_physical_ai_index", "per_capita_readiness", "dual_track_combined_score"]:
+            check(f"{c} within 0-100", (sc[c] >= -1e-9) & (sc[c] <= 100 + 1e-9))
+            check(f"{c} non-null", sc[c].notna())
+        check("per_capita_readiness == primary 35/20/20/25 composite",
+              close(sc["per_capita_readiness"], sc["iso3"].map(fp_scores["composite_primary"]), 1e-3))
+        check("dual_track_combined_score == 0.5 * per_capita_readiness + 0.5 * scale_physical_ai_index",
+              close(sc["dual_track_combined_score"],
+                    0.5 * sc["per_capita_readiness"] + 0.5 * sc["scale_physical_ai_index"], 1e-3))
+        check("scale_rank consistent with scale_physical_ai_index",
+              (sc["scale_physical_ai_index"].rank(ascending=False, method="min").astype(int) == sc["scale_rank"]))
+        check("dual_track_rank consistent with dual_track_combined_score",
+              (sc["dual_track_combined_score"].rank(ascending=False, method="min").astype(int) == sc["dual_track_rank"]))
+        metrics_path = ROOT / "outputs" / "scale_physical_ai_metrics.json"
+        if metrics_path.exists():
+            m = json.loads(metrics_path.read_text())
+            mono = m.get("index_monotonic_in_each_feature", {})
+            check("scale index monotonic in each scale feature",
+                  pd.Series([bool(mono) and all(mono.values())] * len(sc)))
+
+
 def main() -> int:
     df = pd.read_csv(CLEAN)
     results = []
@@ -253,6 +349,7 @@ def main() -> int:
 
     validate_commodities(results)
     validate_edu_jobs(results)
+    validate_scale(results)
 
     failed = 0
     for name, ok, n_ok, bad in results:

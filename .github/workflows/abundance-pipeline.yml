@@ -28,7 +28,7 @@ jobs:
           pip install -r requirements.txt
           pip list
 
-      - name: Validate data (148 checks)
+      - name: Validate data
         run: python src/validate_data.py
 
       - name: 4-pillar composite model
@@ -48,6 +48,15 @@ jobs:
 
       - name: Render driver charts
         run: python src/render_driver_charts.py
+
+      - name: Build Scale & Physical-AI indicators
+        run: python src/build_scale_physical_ai.py
+
+      - name: Scale & Physical-AI index, dual-track score, and ML comparison
+        run: python src/scale_physical_ai_model.py
+
+      - name: Render scale quadrant and dual-track charts
+        run: python src/render_scale_charts.py
 
       - name: Re-run validation including score checks
         run: python src/validate_data.py

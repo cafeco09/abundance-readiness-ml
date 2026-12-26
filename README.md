@@ -86,6 +86,44 @@ Spearman correlation between the primary 35/20/20/25 composite and the supervise
 
 Top 5 major economies (population >= 15M) by Blended Consensus: Australia (82.25), South Korea (79.01), Canada (77.46), United States (73.64), Netherlands (73.37).
 
+## Scale & Physical-AI track and Dual-Track Combined score
+
+Alongside the per-capita readiness model, a second track measures absolute build-out scale. The
+**Scale & Physical-AI Index** (0-100) is the equal-weighted mean of six sign-aligned, standardized indicators:
+
+| Indicator | Source | Missing |
+|---|---|---|
+| Total electricity generation (TWh), latest 2024-2025 | Our World in Data / Ember | 0/45 |
+| Electricity generation added over 5 years (TWh) | Derived from the same series | 0/45 |
+| Manufacturing value added (current US$) | World Bank NV.IND.MANF.CD | 0/45 |
+| High-technology exports (current US$) | World Bank TX.VAL.TECH.CD | 0/45 |
+| Total R&D capital (R&D % GDP x GDP PPP, same year) | World Bank NY.GDP.MKTP.PP.CD + R&D % GDP | 0/45 |
+| Global AI Index 2026 | Global AI Index | 1/45 (New Zealand, KNN-imputed) |
+
+Right-skewed positive indicators use log1p. Generation added includes negative values, so it uses the signed log
+`sign(x) * log1p(|x|)`. No country-level AI data-centre dataset with complete coverage of the 45 economies was
+verified, so none was added. Robot density (observed for 24/45) is only a sensitivity check.
+
+**Dual-Track Combined Score** = 50% Per-Capita Readiness (35/20/20/25) + 50% Scale & Physical-AI Index.
+
+| Scale rank | Country | Scale Index | Dual-track rank | Country | Combined | Per-capita | Scale |
+|---:|---|---:|---:|---|---:|---:|---:|
+| 1 | China | 100.00 | 1 | United States | 84.95 | 76.17 | 93.72 |
+| 2 | United States | 93.72 | 2 | China | 74.55 | 49.10 | 100.00 |
+| 3 | India | 69.68 | 3 | South Korea | 70.70 | 72.80 | 68.60 |
+| 4 | South Korea | 68.60 | 4 | Australia | 66.17 | 87.02 | 45.31 |
+| 5 | Japan | 67.69 | 5 | Canada | 64.15 | 79.19 | 49.12 |
+| 6 | France | 63.60 | 6 | Japan | 64.12 | 60.55 | 67.69 |
+| 7 | Germany | 56.63 | 7 | France | 63.61 | 63.62 | 63.60 |
+| 8 | United Kingdom | 52.23 | 8 | Germany | 62.87 | 69.11 | 56.63 |
+| 9 | Brazil | 50.81 | 9 | Sweden | 62.71 | 82.18 | 43.24 |
+| 10 | Netherlands | 50.72 | 10 | Norway | 60.69 | 88.09 | 33.30 |
+
+Supervised ML check (LOOCV, log GDP per worker, R^2-weighted ensemble): 23 pillar features R^2 = 0.7906,
+MAE = 0.1902; adding the five new scale features (28 features) R^2 = 0.8207, MAE = 0.1704.
+
+New charts: `outputs/quadrant_readiness_vs_scale_clean.png` and `outputs/scale_vs_combined_top15_clean.png`.
+
 Three broad paths reach the top: resource + clean-grid powerhouses (Norway, Australia, Canada), dense
 knowledge and AI hubs (Singapore, Switzerland, South Korea, Denmark), and frontier AI at scale (United States).
 
@@ -127,13 +165,17 @@ The pipeline runs fully offline from the committed files; no downloads are neede
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-.venv/bin/python src/validate_data.py          # expect: 148/148 checks passed
+.venv/bin/python src/validate_data.py          # 142/142 before scores exist; 149/149 after the 4-pillar scores
 .venv/bin/python src/four_pillar_model.py      # outputs/four_pillar_scores.csv, four_pillar_metrics.json
 .venv/bin/python src/four_pillar_model_b.py    # outputs/four_pillar_model_b.csv
 .venv/bin/python src/ensemble_blend.py         # outputs/ensemble_blend_rankings.csv
 .venv/bin/python src/render_clean_timelines.py # outputs/timeline_*_clean.png
 .venv/bin/python src/render_clean_blend.py     # outputs/blended_consensus_top15_clean.png
 .venv/bin/python src/render_driver_charts.py   # outputs/pillar_breakdown_top15_clean.png, country_factor_heatmap_clean.png
+.venv/bin/python src/build_scale_physical_ai.py  # data/abundance_countries_full.csv
+.venv/bin/python src/scale_physical_ai_model.py  # outputs/scale_physical_ai_scores.csv
+.venv/bin/python src/render_scale_charts.py      # outputs/quadrant_readiness_vs_scale_clean.png, scale_vs_combined_top15_clean.png
+.venv/bin/python src/validate_data.py          # expect: 186/186 checks passed
 ```
 
 Run the steps in this order: later steps read outputs written by earlier ones.
@@ -141,6 +183,5 @@ Run the steps in this order: later steps read outputs written by earlier ones.
 ## Continuous integration
 
 `.github/workflows/abundance-pipeline.yml` runs on every push to `main` and on manual dispatch
-(`workflow_dispatch`). On `ubuntu-latest` with Python 3.12 it installs `requirements.txt`, runs the seven
-steps above in order, and uploads `outputs/` (CSV, JSON and PNG charts) as the workflow artifact
+(`workflow_dispatch`). On `ubuntu-latest` with Python 3.12 it installs `requirements.txt`, runs the steps above in order, and uploads `outputs/` (CSV, JSON and PNG charts) as the workflow artifact
 `abundance-outputs`.
