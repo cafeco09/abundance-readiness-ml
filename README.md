@@ -49,7 +49,27 @@ education, jobs, and digital foundations.
 *A note on the "average" lines:* they mark the median, the middle country of the 45, not a pass mark.
 Countries close to a line could move between paths with small changes.
 
-The technical details, data, and full rankings follow below.
+### Datasets & Data Sources
+
+You can browse or download the datasets directly in this repository:
+
+- **[Full 45-Country Dataset (`data/abundance_countries_full.csv`)](data/abundance_countries_full.csv)** — Complete dataset combining all 4 per-capita readiness pillars and the 5 Scale & Physical-AI indicators.
+- **[4-Pillar Per-Capita Dataset (`data/abundance_countries_4pillar.csv`)](data/abundance_countries_4pillar.csv)** — Cleaned per-capita indicators (Tech & AI, Clean Energy & Institutions, Commodities & Resource Security, Education & Jobs).
+- **[2015–2025 Historical Timeline (`data/abundance_timeline_4pillar_index.csv`)](data/abundance_timeline_4pillar_index.csv)** — Annual pillar and composite index series used for the timeline charts and 2026–2035 projections.
+- **[External AI & Robotics Tables](data/external/)** — [Global AI Index 2026 (`global_ai_index_2026.csv`)](data/external/global_ai_index_2026.csv) and [IFR Robot Density 2025 (`ifr_robot_density_2025.csv`)](data/external/ifr_robot_density_2025.csv).
+- **[Data Dictionary (`data/data_dictionary.md`)](data/data_dictionary.md)** & **[Full Source Log (`data/sources.md`)](data/sources.md)** — Exact column definitions, vintage years, and missingness notes.
+- **[Offline Raw Snapshots (`raw/`)](raw/)** — Original World Bank API JSONs and Our World in Data CSV snapshots for reproducible offline runs.
+
+**Primary public data sources:**
+
+- **[World Bank Open Data — World Development Indicators (WDI)](https://data.worldbank.org/)** — R&D spending (`GB.XPD.RSDV.GD.ZS`), researchers (`SP.POP.SCIE.RD.P6`), scientific articles (`IP.JRN.ARTC.SC`), high-tech exports (`TX.VAL.TECH.MF.ZS`, `TX.VAL.TECH.CD`), manufacturing value added (`NV.IND.MANF.CD`), GDP PPP (`NY.GDP.MKTP.PP.CD`, `NY.GDP.PCAP.PP.KD`), labor productivity (`SL.GDP.PCAP.EM.KD`), internet & broadband (`IT.NET.USER.ZS`, `IT.NET.BBND.P2`), education (`SE.TER.ENRR`, `SE.XPD.TOTL.GD.ZS`), and resources (`AG.LND.ARBL.HA.PC`, `ER.H2O.INTR.PC`, `EG.IMP.CONS.ZS`, `NY.GDP.MINR.RT.ZS`, `TX.VAL.MMTL.ZS.UN`).
+- **[World Bank Worldwide Governance Indicators (WGI)](https://www.worldbank.org/en/publication/worldwide-governance-indicators)** — Government Effectiveness (`GOV_WGI_GE.EST`) and Regulatory Quality (`GOV_WGI_RQ.EST`).
+- **[Our World in Data (OWID) / Ember](https://ourworldindata.org/energy)** — [Total electricity generation](https://ourworldindata.org/grapher/electricity-generation.csv), [low-carbon electricity share](https://ourworldindata.org/grapher/share-electricity-low-carbon.csv), [electricity demand per capita](https://ourworldindata.org/grapher/per-capita-electricity-demand.csv), [mean years of schooling](https://ourworldindata.org/grapher/mean-years-of-schooling), and [cereal production](https://ourworldindata.org/grapher/cereal-production).
+- **[International Labour Organization (ILOSTAT via World Bank)](https://ilostat.ilo.org/)** — Labor force participation (`SL.TLF.ACTI.ZS`), unemployment (`SL.UEM.TOTL.ZS`), and wage & salaried employment (`SL.EMP.WORK.ZS`).
+- **[Global AI Index 2026](https://globalaiindex.org/rankings/)** — National AI capacity rankings (August 2026 edition).
+- **[International Federation of Robotics (IFR) — World Robotics 2026](https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)** — Industrial robot density per 10,000 manufacturing workers (used in sensitivity analysis).
+
+The technical details, model methodology, and full rankings follow below.
 
 ---
 
