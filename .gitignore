@@ -15,3 +15,7 @@ outputs/before_commodities/*
 !outputs/commodities_model_b.csv
 # Executive chart embedded in README.md
 !outputs/quadrant_executive_friendly.png
+# Two-scenario comparison chart embedded in README.md
+!outputs/two_scenarios_top15_clean.png
+# Canonical two-scenario results table linked from README.md
+!outputs/two_scenario_rankings.csv

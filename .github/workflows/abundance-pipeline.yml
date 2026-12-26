@@ -61,15 +61,18 @@ jobs:
       - name: Render executive-friendly quadrant chart
         run: python src/render_executive_quadrant.py
 
+      - name: Render two-scenario comparison chart
+        run: python src/render_two_scenarios.py
+
       - name: Commit regenerated executive chart if the stored image differs
         run: |
-          git add -f outputs/quadrant_executive_friendly.png
-          if git diff --cached --quiet -- outputs/quadrant_executive_friendly.png; then
-            echo "Executive chart already matches the regenerated PNG."
+          git add -f outputs/quadrant_executive_friendly.png outputs/two_scenarios_top15_clean.png
+          if git diff --cached --quiet -- outputs/quadrant_executive_friendly.png outputs/two_scenarios_top15_clean.png; then
+            echo "README charts already match the regenerated PNGs."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Store regenerated executive quadrant chart as a binary PNG"
+            git commit -m "Store regenerated README charts as binary PNGs"
             git push origin HEAD:main
           fi
 

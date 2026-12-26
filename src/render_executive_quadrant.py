@@ -8,10 +8,9 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
 
-df = pd.read_csv(OUT / "scale_physical_ai_scores.csv")
-# Check exact column names
-x_col = [c for c in df.columns if "scale" in c and "score" in c or c == "scale_physical_ai_index"][0]
-y_col = [c for c in df.columns if "composite_primary" in c or "readiness" in c][0]
+df = pd.read_csv(OUT / "two_scenario_rankings.csv")
+x_col = "scale_physical_ai_index"
+y_col = "scenario1_everyday_readiness"
 
 x_med = float(df[x_col].median())
 y_med = float(df[y_col].median())
@@ -42,19 +41,19 @@ sizes = 55 + 260 * ((pop_log - pop_log.min()) / (pop_log.max() - pop_log.min()))
 FEATURED = {
     "United States":  (-0.5,   5.6, "center"),
     "China":          (-0.5,   5.6, "center"),
-    "India":          ( 3.2,   1.5, "left"),
+    "India":          (-3.0,   4.2, "right"),
     "South Korea":    ( 2.4,   2.2, "left"),
     "Japan":          ( 2.6,  -1.8, "left"),
-    "France":         ( 0.0,   4.0, "center"),
-    "Germany":        ( 2.5,   2.4, "left"),
-    "United Kingdom": ( 1.8,  -5.5, "center"),
-    "Australia":      ( 2.2,   2.2, "left"),
-    "Canada":         ( 2.4,   1.6, "left"),
-    "Norway":         (-2.4,   1.2, "right"),
-    "Sweden":         ( 2.2,   0.8, "left"),
-    "Denmark":        (-2.6,   2.6, "right"),
-    "Switzerland":    (-2.6,  -2.2, "right"),
-    "Singapore":      (-2.2,  -6.2, "right"),
+    "France":         ( 2.6,  -3.4, "left"),
+    "Germany":        ( 2.5,   2.6, "left"),
+    "United Kingdom": (-2.4,  -3.6, "right"),
+    "Australia":      ( 2.4,   3.4, "left"),
+    "Canada":         ( 2.6,  -2.4, "left"),
+    "Norway":         (-3.4,  -5.2, "right"),
+    "Sweden":         (-2.4,  -3.0, "right"),
+    "Denmark":        (-1.0,   5.4, "center"),
+    "Switzerland":    (-2.2,   3.2, "right"),
+    "Singapore":      ( 2.4,   4.6, "left"),
     "Brazil":         ( 3.0,  -1.2, "left"),
 }
 
@@ -115,15 +114,20 @@ for _, row in df[mask_feat].iterrows():
     )
 
 # 3 brief plain-English story callouts under the 3 headline countries
-for c, note, dy_note in [
-    ("United States", "#1 overall: strong on both", 2.0),
-    ("China", "#1 in power & factory scale", 2.4),
-    ("Norway", "#2 per-person (#1 in Ready per Person)", -1.4),
-]:
+s2_top = df.loc[df["scenario2_rank"].idxmin(), "country"]
+scale_top = df.loc[df["scale_rank"].idxmin(), "country"]
+s1_top = df.loc[df["scenario1_rank"].idxmin(), "country"]
+callouts = {
+    s2_top: "#1 overall (Scenario 2): strong on both",
+    scale_top: "#1 in power & factory scale",
+    s1_top: "#1 per person (Scenario 1)",
+}
+for c, note in callouts.items():
     row = df[df["country"] == c].iloc[0]
     dx, dy, ha = FEATURED[c]
+    y_note = float(row[y_col]) + dy - (2.7 if dy < 0 else 2.6)
     ax.text(
-        float(row[x_col]) + dx, float(row[y_col]) + dy - 2.6 if c != "Norway" else float(row[y_col]) + dy - 2.7,
+        float(row[x_col]) + dx, y_note,
         note, fontsize=8.4, style="italic", color="#475569", ha=ha, va="center", zorder=5
     )
 
@@ -152,7 +156,7 @@ ax.set_yticklabels(["0", "25", "50", "75", "100"], fontsize=10.2, color="#475569
 
 ax.set_xlabel("Ability to Build at Massive Scale  →\n(Total electricity supply & growth, manufacturing output, R&D investment, AI capacity)",
               fontsize=11.0, fontweight="bold", color="#1E293B", labelpad=8)
-ax.set_ylabel("Everyday Readiness per Person  →\n(Tech & AI, clean energy, resources, education & jobs)",
+ax.set_ylabel("Scenario 1: Everyday Readiness per Person  →\n(Tech & AI, clean energy, resources, education & jobs)",
               fontsize=11.0, fontweight="bold", color="#1E293B", labelpad=8)
 
 ax.grid(True, linestyle="-", linewidth=0.5, color="#E2E8F0", zorder=0)
@@ -160,7 +164,7 @@ ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 
 fig.text(0.08, 0.945, "Who Will Reach the Age of Abundance First?", fontsize=18.0, fontweight="bold", color="#0F172A")
-fig.text(0.08, 0.903, "Comparing 45 major economies on their ability to build AI & power at massive scale vs. how ready their citizens are to benefit",
+fig.text(0.08, 0.903, "Scenario 2 combines national scale (across) with Scenario 1, everyday readiness per person (up)",
          fontsize=11.3, color="#475569")
 fig.text(0.08, 0.018,
          "Source: World Bank, Our World in Data / Ember, ILO & Global AI Index (2020–2026 data, 45 economies). Larger circles = larger population; faded dots = other countries.",

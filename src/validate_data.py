@@ -402,6 +402,57 @@ def validate_semantic_sanity(results_all):
                             len(bad_cols) == 0, len(ycols) - len(bad_cols), bad_cols))
 
 
+def validate_two_scenarios(results_all):
+    """Checks for the canonical two-scenario table, once the pipeline has written it."""
+    path = ROOT / "outputs" / "two_scenario_rankings.csv"
+    scale_path = ROOT / "outputs" / "scale_physical_ai_scores.csv"
+    if not scale_path.exists():
+        return
+    if not path.exists():
+        results_all.append(("two-scenario: outputs/two_scenario_rankings.csv exists", False, 0, ["missing"]))
+        return
+    tw = pd.read_csv(path)
+    expected = [
+        "iso3", "country", "population", "quadrant",
+        "pillar1_tech_ai", "pillar2_energy_inst", "pillar3_commodities", "pillar4_edu_jobs",
+        "composite_primary", "supervised_ens_28feat", "scenario1_everyday_readiness", "scenario1_rank",
+        "scale_physical_ai_index", "scale_rank", "scenario2_dual_track", "scenario2_rank",
+        "major_economy_scenario2_rank",
+    ]
+
+    def check(name, ok):
+        ok = pd.Series(ok).reset_index(drop=True)
+        bad = tw.loc[~ok.to_numpy(), "iso3"].tolist() if len(ok) == len(tw) else []
+        results_all.append(("two-scenario: " + name, bool(ok.all()), int(ok.sum()), bad))
+
+    check("45 countries", pd.Series([len(tw) == 45 and tw["iso3"].nunique() == 45] * len(tw)))
+    check("exact expected columns", pd.Series([list(tw.columns) == expected] * len(tw)))
+    required = [c for c in expected if c != "major_economy_scenario2_rank"]
+    check("zero missing values outside major-economy rank", tw[required].notna().all(axis=1))
+    for c in ["pillar1_tech_ai", "pillar2_energy_inst", "pillar3_commodities", "pillar4_edu_jobs",
+              "composite_primary", "supervised_ens_28feat", "scenario1_everyday_readiness",
+              "scale_physical_ai_index", "scenario2_dual_track"]:
+        check(f"{c} within 0-100", (tw[c] >= -1e-6) & (tw[c] <= 100 + 1e-6))
+    check("scenario1_everyday_readiness == 0.5*composite_primary + 0.5*supervised_ens_28feat",
+          close(tw["scenario1_everyday_readiness"], 0.5 * tw["composite_primary"] + 0.5 * tw["supervised_ens_28feat"], 1e-3))
+    check("scenario2_dual_track == 0.5*scenario1_everyday_readiness + 0.5*scale_physical_ai_index",
+          close(tw["scenario2_dual_track"], 0.5 * tw["scenario1_everyday_readiness"] + 0.5 * tw["scale_physical_ai_index"], 1e-3))
+    for rank_col, score_col in [("scenario1_rank", "scenario1_everyday_readiness"),
+                                ("scenario2_rank", "scenario2_dual_track"),
+                                ("scale_rank", "scale_physical_ai_index")]:
+        expected_rank = tw[score_col].rank(ascending=False, method="min").astype(int)
+        check(f"{rank_col} matches {score_col}",
+              expected_rank == tw[rank_col].astype(int))
+    major = tw["population"] >= 15_000_000
+    check("major_economy_scenario2_rank present only for population >= 15 million",
+          tw["major_economy_scenario2_rank"].notna() == major)
+    maj_rank = tw.loc[major, "scenario2_dual_track"].rank(ascending=False, method="min")
+    aligned = tw["major_economy_scenario2_rank"].astype("Float64")
+    check("major_economy_scenario2_rank consistent within major economies",
+          (~major) | (aligned == maj_rank.reindex(tw.index)))
+
+
+
 def main() -> int:
     df = pd.read_csv(CLEAN)
     results = []
@@ -467,6 +518,7 @@ def main() -> int:
     validate_scale(results)
     validate_timeline(results)
     validate_semantic_sanity(results)
+    validate_two_scenarios(results)
 
     failed = 0
     for name, ok, n_ok, bad in results:

@@ -21,32 +21,31 @@ which splits the chart into four paths.
 ### The four paths
 
 **Front-Runners: strong on both.**
-United States, South Korea, Australia, Japan, Canada, France, Germany, Sweden, United Kingdom, Netherlands,
-Switzerland, Singapore, and Israel. They combine large national scale with high everyday readiness.
-The **United States leads overall**: it is #1 on the combined score because it pairs massive AI, power, and
-research scale (#2 in the world on scale) with high readiness per person (#7). **Australia ranks #1 per person**
-overall and sits squarely inside the Front-Runners because it combines top per-person foundations with
-above-median national scale.
+United States, South Korea, Singapore, Japan, France, Germany, Canada, United Kingdom, Australia,
+Netherlands, Switzerland, and Sweden. They combine large national scale with high everyday readiness.
+The **United States leads Scenario 2 overall**: it is #1 on the dual-track score because it pairs massive
+AI, power, and research scale (#2 in the world on scale) with solid everyday readiness (#11 in Scenario 1).
 
 **Ready per Person: excellent foundations, smaller national scale.**
-Norway, Denmark, Finland, Austria, Ireland, Belgium, Czechia, New Zealand, Estonia, and Slovenia.
-These countries have smaller populations, so they do not build on the factory scale of continents. But they
-lead in clean energy, education, institutions, and everyday readiness, which means their citizens can adopt
-and benefit quickly as global AI and clean technology scale up. **Norway leads this group (#2 per person overall).**
-(Switzerland is often grouped with these countries, but on the scale measure it sits right at the median cutoff,
-so on this chart it falls among the Front-Runners.)
+Denmark, Norway, Finland, Ireland, Austria, United Arab Emirates, Belgium, New Zealand, Slovenia,
+Estonia, and Luxembourg. These countries have smaller populations, so they do not build on the factory
+scale of continents. But they lead in clean energy, education, institutions, and everyday readiness,
+which means their citizens can adopt and benefit quickly as global AI and clean technology scale up.
+**Denmark ranks #1 in Scenario 1, Everyday Readiness per Person.**
+(Switzerland is often grouped with these countries, but on the scale measure it sits right at the median
+cutoff, so on this chart it falls among the Front-Runners.)
 
 **Mega Builders: huge scale, still catching up per person.**
-China, India, Brazil, Spain, Poland, Italy, Malaysia, Türkiye, Mexico, and Vietnam.
+China, Spain, Israel, Poland, Italy, Malaysia, Brazil, Türkiye, India, Mexico, and Vietnam.
 They are building power stations, grids, factories, and engineering talent at remarkable speed.
 **China is #1 in physical scale** and **#1 in electricity added over the last five years**. India is #3 on scale
 and #2 in electricity added, and Brazil is #9 on scale. Their main challenge is raising everyday readiness
-per person across very large populations: China is #31 per person, Brazil #38, and India #45.
+per person across very large populations: China is #36 in Scenario 1, Brazil #39, and India #45.
 
 **Still Building: working on both fronts.**
-United Arab Emirates, Saudi Arabia, Hungary, Portugal, Greece, Thailand, Chile, Slovakia, Luxembourg,
-Indonesia, Qatar, and South Africa. These economies are expanding power and industry while strengthening
-education, jobs, and digital foundations.
+Saudi Arabia, Czechia, Hungary, Portugal, Greece, Slovakia, Thailand, Chile, Qatar, South Africa, and
+Indonesia. These economies are expanding power and industry while strengthening education, jobs, and
+digital foundations.
 
 *A note on the "average" lines:* they mark the median, the middle country of the 45, not a pass mark.
 Countries close to a line could move between paths with small changes.
@@ -71,17 +70,24 @@ You can browse or download the datasets directly in this repository:
 - **[Global AI Index 2026](https://globalaiindex.org/rankings/)** — National AI capacity rankings (August 2026 edition).
 - **[International Federation of Robotics (IFR) — World Robotics 2026](https://ifr.org/ifr-press-releases/news/robot-density-highest-in-south-korea-singapore-and-germany)** — Industrial robot density per 10,000 manufacturing workers (2025 data; used in sensitivity analysis).
 
-The technical details, data caveats, and full rankings follow below.
+The technical details, data caveats, and the two scenario rankings follow below.
 
 ---
 
-Which countries are best positioned for an incoming "Age of Abundance"? This repository scores and ranks
-**45 economies** with two complementary approaches and combines them into a **50/50 blended consensus**:
+This repository scores **45 economies** with **two unified scenarios**. Both use all 28 indicators:
+the 23 per-capita pillar indicators and the 5 Scale & Physical-AI indicators. The canonical results table is
+[outputs/two_scenario_rankings.csv](outputs/two_scenario_rankings.csv).
 
-1. **4-Pillar Composite Abundance Score** (transparent weighted index: 35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities & Resource Security, 25% Education & Jobs)
-2. **Supervised ML Ensemble** (predicts log labour productivity, GDP per person employed)
-3. **Blended Consensus** = 0.5 × primary 4-Pillar Composite (35/20/20/25) + 0.5 × Supervised Ensemble score
+1. **Scenario 1 — Everyday Readiness per Person (Citizen-First).** 50% of the primary 4-pillar composite
+   (35% Tech & AI, 20% Clean Energy & Institutions, 20% Commodities & Resource Security, 25% Education & Jobs)
+   plus 50% of the 28-feature supervised ensemble, which predicts log GDP per worker from all 23 per-capita
+   indicators and all 5 scale indicators. It answers: *where will ordinary citizens feel the Age of Abundance first?*
+2. **Scenario 2 — Dual-Track Scale & Readiness (Builders + Readiness Combined).** 50% Scenario 1 plus 50% of the
+   Scale & Physical-AI Index (electricity generation, electricity added over 5 years, manufacturing value added
+   in constant 2015 US$, high-tech exports in constant 2015 US$, total R&D capital in PPP, and the Global AI Index 2026).
+   It answers: *who has both the national scale to build abundance and the per-person readiness to deliver it?*
 
+The executive chart plots Ability to Build at Massive Scale on the horizontal axis and Scenario 1 on the vertical axis.
 There is no observed label for "reaching abundance", so every score is a proxy and should be read as such.
 
 ## Data Caveats & Limitations
@@ -125,95 +131,70 @@ The primary composite is stored as `composite_primary` (rank `rank_primary`). Th
 A population-residualized version (each pillar regressed on log10 population) is also reported, alongside
 sensitivity weightings: equal 25% per pillar, and 40% on Pillar 1 with 20% on each of the others.
 
-## Supervised ML ensemble
+## Supervised ML ensemble (28 features)
 
-Target: log GDP per person employed. Predictors: all 23 pillar features. ElasticNet, Ridge, XGBoost and
-LightGBM are evaluated with leave-one-out cross-validation (preprocessing refit inside each fold). Their
-out-of-fold predictions are combined with weights proportional to each model's LOOCV R², and the ensemble
-prediction is rescaled to 0–100. The R²-weighted ensemble reaches **LOOCV R² = 0.7935** (MAE = 0.1882).
+Target: log GDP per person employed. The ensemble uses all 28 indicators: the 23 pillar features plus
+electricity generation, electricity added over 5 years, manufacturing value added (constant 2015 US$),
+high-tech exports (constant 2015 US$), and total R&D capital. ElasticNet, Ridge, XGBoost and LightGBM are
+evaluated with leave-one-out cross-validation. Their out-of-fold predictions are combined with weights
+proportional to each model's LOOCV R², then rescaled to 0–100 as supervised_ens_28feat.
 
-The strongest global predictors are scientific articles per million, the wage & salaried workforce share,
-regulatory quality, internet penetration, researchers per million and electricity demand per capita.
+| Feature set | LOOCV R² | RMSE | MAE |
+|---|---:|---:|---:|
+| 23 pillar features | 0.7935 | 0.2429 | 0.1882 |
+| **28 features (used in Scenario 1)** | **0.7934** | **0.2430** | **0.1858** |
 
-## Key results: Top 10 primary 4-Pillar Composite (35/20/20/25)
+Adding the five scale features does not raise R² on this sample (0.7934 versus 0.7935), but it slightly
+lowers MAE (0.1858 versus 0.1882). Scenario 1 uses the 28-feature ensemble so that every dataset enters
+the citizen-first score.
 
-| Rank | Country | Primary Composite | Equal 25/25/25/25 Rank | Shift vs Equal |
+## Scenario 1: Top 15 Everyday Readiness per Person
+
+| Rank | Country | Scenario 1 | 4-Pillar Composite (35/20/20/25) | 28-feature ensemble |
 |---:|---|---:|---:|---:|
-| 1 | Australia | 87.02 | 1 | 0 |
-| 2 | Norway | 86.35 | 2 | 0 |
-| 3 | Sweden | 83.13 | 3 | 0 |
-| 4 | Denmark | 81.57 | 6 | +2 |
-| 5 | Canada | 80.07 | 4 | -1 |
-| 6 | Finland | 79.60 | 5 | -1 |
-| 7 | United States | 77.84 | 7 | 0 |
-| 8 | Switzerland | 77.71 | 8 | 0 |
-| 9 | South Korea | 74.23 | 10 | +1 |
-| 10 | Germany | 70.40 | 11 | +1 |
+| 1 | Denmark | 83.94 | 81.57 | 86.31 |
+| 2 | Singapore | 82.76 | 65.52 | 100.00 |
+| 3 | Norway | 81.31 | 86.35 | 76.27 |
+| 4 | Switzerland | 78.43 | 77.71 | 79.15 |
+| 5 | Australia | 76.77 | 87.02 | 66.51 |
+| 6 | Finland | 75.29 | 79.60 | 70.98 |
+| 7 | Sweden | 74.47 | 83.13 | 65.81 |
+| 8 | Canada | 74.24 | 80.06 | 68.42 |
+| 9 | South Korea | 72.54 | 74.23 | 70.85 |
+| 10 | Ireland | 70.76 | 65.23 | 76.30 |
+| 11 | United States | 70.74 | 77.84 | 63.64 |
+| 12 | United Kingdom | 70.33 | 70.30 | 70.36 |
+| 13 | Netherlands | 69.64 | 69.73 | 69.56 |
+| 14 | Belgium | 68.43 | 64.68 | 72.19 |
+| 15 | Germany | 67.88 | 70.39 | 65.36 |
 
-## Key results: Top 15 Blended Consensus (50% primary 4-Pillar + 50% supervised ensemble)
+## Scenario 2: Top 15 Dual-Track Scale & Readiness
 
-| Rank | Country | 4-Pillar Composite (35/20/20/25) | Supervised Ensemble | Blended Score |
-|---:|---|---:|---:|---:|
-| 1 | Denmark | 81.57 | 84.70 | 83.14 |
-| 2 | Singapore | 65.52 | 100.00 | 82.76 |
-| 3 | Norway | 86.35 | 76.06 | 81.20 |
-| 4 | Australia | 87.02 | 65.39 | 76.21 |
-| 5 | Switzerland | 77.71 | 73.67 | 75.69 |
-| 6 | Sweden | 83.13 | 67.79 | 75.46 |
-| 7 | Finland | 79.60 | 69.83 | 74.71 |
-| 8 | South Korea | 74.23 | 72.73 | 73.48 |
-| 9 | Canada | 80.07 | 66.33 | 73.20 |
-| 10 | United States | 77.84 | 62.45 | 70.14 |
-| 11 | Netherlands | 69.73 | 68.16 | 68.95 |
-| 12 | United Kingdom | 70.30 | 66.98 | 68.64 |
-| 13 | Ireland | 65.23 | 71.32 | 68.27 |
-| 14 | Belgium | 64.68 | 69.71 | 67.20 |
-| 15 | Germany | 70.40 | 63.76 | 67.08 |
+| Rank | Country | Scenario 2 | Scenario 1 | Scale & Physical-AI | Scale rank | Major-economy rank |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | United States | 82.27 | 70.74 | 93.80 | 2 | 1 |
+| 2 | China | 72.63 | 45.25 | 100.00 | 1 | 2 |
+| 3 | South Korea | 70.57 | 72.54 | 68.60 | 4 | 3 |
+| 4 | Singapore | 65.96 | 82.76 | 49.15 | 13 |  |
+| 5 | Japan | 65.87 | 63.97 | 67.77 | 5 | 4 |
+| 6 | France | 62.36 | 61.12 | 63.60 | 6 | 5 |
+| 7 | Germany | 62.25 | 67.88 | 56.63 | 7 | 6 |
+| 8 | Canada | 61.81 | 74.24 | 49.38 | 12 | 7 |
+| 9 | United Kingdom | 61.28 | 70.33 | 52.23 | 8 | 8 |
+| 10 | Australia | 61.04 | 76.77 | 45.31 | 15 | 9 |
+| 11 | Netherlands | 60.19 | 69.64 | 50.73 | 10 | 10 |
+| 12 | Switzerland | 59.89 | 78.43 | 41.35 | 23 |  |
+| 13 | Denmark | 59.87 | 83.94 | 35.80 | 30 |  |
+| 14 | Sweden | 58.85 | 74.47 | 43.24 | 19 |  |
+| 15 | Norway | 57.30 | 81.31 | 33.30 | 32 |  |
 
-Spearman correlation between the primary 35/20/20/25 composite and the supervised ensemble: **0.795**.
+Major economies are those with population of at least 15 million.
 
-Top 5 major economies (population >= 15M) by Blended Consensus: Australia (76.21), South Korea (73.48), Canada (73.20), United States (70.14), Netherlands (68.95).
+![Scenario 1 vs Scenario 2 Top 15](outputs/two_scenarios_top15_clean.png)
 
-## Scale & Physical-AI track and Dual-Track Combined score
-
-Alongside the per-capita readiness model, a second track measures absolute build-out scale. The
-**Scale & Physical-AI Index** (0–100) is the equal-weighted mean of six sign-aligned, standardized indicators:
-
-| Indicator | Source | Missing |
-|---|---|---|
-| Total electricity generation (TWh), latest 2024–2025 | Our World in Data / Ember | 0/45 |
-| Electricity generation added over 5 years (TWh) | Derived from the same series | 0/45 |
-| Manufacturing value added (**constant 2015 US$**) | World Bank `NV.IND.MANF.CD` deflated via USA GDP deflator `NY.GDP.DEFL.ZS` (2015 = 100) | 0/45 |
-| High-technology exports (**constant 2015 US$**) | World Bank `TX.VAL.TECH.CD` deflated via USA GDP deflator `NY.GDP.DEFL.ZS` (2015 = 100) | 0/45 |
-| Total R&D capital (R&D % GDP × GDP PPP, same year) | World Bank `NY.GDP.MKTP.PP.CD` + R&D % GDP | 0/45 |
-| Global AI Index 2026 | Global AI Index | 1/45 (New Zealand, KNN-imputed) |
-
-Right-skewed positive indicators use `log1p`. Generation added includes negative values, so it uses the signed log
-`sign(x) * log1p(|x|)`. No country-level AI data-centre dataset with complete coverage of the 45 economies was
-verified, so none was added. Robot density (observed for 24/45, with Belgium/Luxembourg flagged as joint-reported) is only a sensitivity check.
-
-**Dual-Track Combined Score** = 50% Per-Capita Readiness (35/20/20/25) + 50% Scale & Physical-AI Index.
-
-| Scale rank | Country | Scale Index | Dual-track rank | Country | Combined | Per-capita | Scale |
-|---:|---|---:|---:|---|---:|---:|---:|
-| 1 | China | 100.00 | 1 | United States | 85.82 | 77.84 | 93.80 |
-| 2 | United States | 93.80 | 2 | China | 75.34 | 50.68 | 100.00 |
-| 3 | India | 69.68 | 3 | South Korea | 71.42 | 74.23 | 68.60 |
-| 4 | South Korea | 68.60 | 4 | Australia | 66.16 | 87.02 | 45.31 |
-| 5 | Japan | 67.77 | 5 | Japan | 64.79 | 61.80 | 67.77 |
-| 6 | France | 63.60 | 6 | Canada | 64.72 | 80.07 | 49.38 |
-| 7 | Germany | 56.63 | 7 | France | 64.37 | 65.14 | 63.60 |
-| 8 | United Kingdom | 52.23 | 8 | Germany | 63.51 | 70.40 | 56.63 |
-| 9 | Brazil | 50.81 | 9 | Sweden | 63.19 | 83.13 | 43.24 |
-| 10 | Netherlands | 50.73 | 10 | United Kingdom | 61.26 | 70.30 | 52.23 |
-
-Supervised ML check (LOOCV, log GDP per worker, R²-weighted ensemble): 23 pillar features R² = 0.7935,
-MAE = 0.1882; adding the five new scale features (28 features) R² = 0.7934, MAE = 0.1858.
-
-Charts: `outputs/quadrant_executive_friendly.png`, `outputs/quadrant_readiness_vs_scale_clean.png`, and `outputs/scale_vs_combined_top15_clean.png`.
-
-Three broad paths reach the top: resource + clean-grid powerhouses (Australia, Norway, Canada), dense
-knowledge and AI hubs (Denmark, Singapore, Switzerland, South Korea), and frontier AI at scale (United States).
+Charts: outputs/quadrant_executive_friendly.png and outputs/two_scenarios_top15_clean.png.
+The 2015–2035 timelines, the 4-pillar breakdown, and the factor heatmap remain available as supporting views
+of the same underlying indicators.
 
 ## Repository layout
 
@@ -240,7 +221,7 @@ src/
   build_commodities.py, build_edu_jobs.py  Pillar 3 (Commodities) and Pillar 4 (Education & Jobs) builders
   build_scale_physical_ai.py               Scale & Physical-AI builder (constant-2015 US$ deflation + window flags)
   timeline_4pillar.py                      2015–2035 fixed-reference timeline generator
-  validate_data.py                         221 automated data, timeline, and semantic/sanity checks
+  validate_data.py                         240 automated data, timeline, and semantic/sanity checks
   four_pillar_model.py                     4-pillar scores (primary 35/20/20/25 + equal sensitivity), bootstrap, residualized
   four_pillar_model_b.py                   supervised models on the 23 pillar features (LOOCV)
   ensemble_blend.py                        R²-weighted supervised ensemble and 50/50 blended consensus
@@ -266,10 +247,11 @@ python -m venv .venv
 .venv/bin/python src/render_clean_blend.py       # outputs/blended_consensus_top15_clean.png
 .venv/bin/python src/render_driver_charts.py     # outputs/pillar_breakdown_top15_clean.png, country_factor_heatmap_clean.png
 .venv/bin/python src/build_scale_physical_ai.py  # data/abundance_countries_full.csv
-.venv/bin/python src/scale_physical_ai_model.py  # outputs/scale_physical_ai_scores.csv
+.venv/bin/python src/scale_physical_ai_model.py  # outputs/scale_physical_ai_scores.csv, two_scenario_rankings.csv
 .venv/bin/python src/render_scale_charts.py      # outputs/quadrant_readiness_vs_scale_clean.png, scale_vs_combined_top15_clean.png
 .venv/bin/python src/render_executive_quadrant.py # outputs/quadrant_executive_friendly.png
-.venv/bin/python src/validate_data.py            # expect: 221/221 checks passed
+.venv/bin/python src/render_two_scenarios.py     # outputs/two_scenarios_top15_clean.png
+.venv/bin/python src/validate_data.py            # expect: 240/240 checks passed
 ```
 
 Run the steps in this order: later steps read outputs written by earlier ones.

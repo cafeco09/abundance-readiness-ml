@@ -218,7 +218,60 @@ def main() -> None:
     # signed-log the generation-added feature in the extended model, mirroring the index transform
     if choice["electricity_generation_added_5y_twh"] == "signed_log1p":
         dfm["electricity_generation_added_5y_twh"] = signed_log1p(dfm["electricity_generation_added_5y_twh"])
-    ext_metrics, _ = ensemble_loocv(dfm, ext_feats, ext_log, prior_b)
+    ext_metrics, ext_pred = ensemble_loocv(dfm, ext_feats, ext_log, prior_b)
+
+    # Two unified scenarios.
+    # Scenario 1, Everyday Readiness per Person: 50% primary 4-pillar composite (23 indicators)
+    #   + 50% 28-feature supervised ensemble (23 pillar + 5 scale features), LOOCV predictions rescaled 0-100.
+    # Scenario 2, Dual-Track Scale & Readiness: 50% Scenario 1 + 50% Scale & Physical-AI Index.
+    ens28 = pd.Series(np.asarray(ext_pred, dtype=float), index=dfm["iso3"].to_numpy())
+    ens28_0_100 = 100.0 * (ens28 - ens28.min()) / (ens28.max() - ens28.min())
+    pillars = scores.set_index("iso3")
+    two = pd.DataFrame({"iso3": res["iso3"].to_numpy()})
+    two["country"] = two["iso3"].map(res.set_index("iso3")["country"])
+    two["population"] = two["iso3"].map(res.set_index("iso3")["population"])
+    two["pillar1_tech_ai"] = two["iso3"].map(pillars["pillar1_tech_ai_innovation"])
+    two["pillar2_energy_inst"] = two["iso3"].map(pillars["pillar2_clean_energy_institutions"])
+    two["pillar3_commodities"] = two["iso3"].map(pillars["pillar3_commodities_resource_security"])
+    two["pillar4_edu_jobs"] = two["iso3"].map(pillars["pillar4_education_jobs"])
+    two["composite_primary"] = two["iso3"].map(pillars["composite_primary"])
+    two["supervised_ens_28feat"] = two["iso3"].map(ens28_0_100)
+    two["scenario1_everyday_readiness"] = 0.5 * two["composite_primary"] + 0.5 * two["supervised_ens_28feat"]
+    two["scenario1_rank"] = rank_desc(two["scenario1_everyday_readiness"])
+    two["scale_physical_ai_index"] = two["iso3"].map(res.set_index("iso3")["scale_physical_ai_index"])
+    two["scale_rank"] = two["iso3"].map(res.set_index("iso3")["scale_rank"]).astype(int)
+    two["scenario2_dual_track"] = 0.5 * two["scenario1_everyday_readiness"] + 0.5 * two["scale_physical_ai_index"]
+    two["scenario2_rank"] = rank_desc(two["scenario2_dual_track"])
+    major2 = two["population"] >= 15_000_000
+    two["major_economy_scenario2_rank"] = pd.Series(pd.NA, index=two.index, dtype="Int64")
+    two.loc[major2, "major_economy_scenario2_rank"] = rank_desc(two.loc[major2, "scenario2_dual_track"])
+
+    mx2 = float(two["scale_physical_ai_index"].median())
+    my2 = float(two["scenario1_everyday_readiness"].median())
+
+    def quad2(r):
+        hi_s = r["scale_physical_ai_index"] >= mx2
+        hi_p = r["scenario1_everyday_readiness"] >= my2
+        if hi_s and hi_p:
+            return "Dual Abundance Leaders"
+        if hi_p:
+            return "Per-Capita Pioneers"
+        if hi_s:
+            return "Scale Powerhouses"
+        return "Emerging"
+
+    two["quadrant"] = two.apply(quad2, axis=1)
+    two = two[[
+        "iso3", "country", "population", "quadrant",
+        "pillar1_tech_ai", "pillar2_energy_inst", "pillar3_commodities", "pillar4_edu_jobs",
+        "composite_primary", "supervised_ens_28feat", "scenario1_everyday_readiness", "scenario1_rank",
+        "scale_physical_ai_index", "scale_rank", "scenario2_dual_track", "scenario2_rank",
+        "major_economy_scenario2_rank",
+    ]].sort_values(["scenario2_rank", "iso3"])
+    two.round(4).to_csv(OUT / "two_scenario_rankings.csv", index=False)
+
+    # Keep the intermediate scale table's quadrant aligned with the Scenario 1 axis.
+    res["quadrant"] = res["iso3"].map(two.set_index("iso3")["quadrant"])
 
     res = res.sort_values("dual_track_rank")
     res.round(4).to_csv(OUT / "scale_physical_ai_scores.csv", index=False)
@@ -239,6 +292,17 @@ def main() -> None:
             "pillar_features_only": base_metrics,
             "pillar_plus_scale_features": ext_metrics,
             "added_features": NEW_SCALE_FEATURES,
+        },
+        "two_scenarios": {
+            "scenario1": "50% primary 4-pillar composite (23 indicators, 35/20/20/25) + 50% 28-feature supervised ensemble, both on 0-100",
+            "scenario2": "50% scenario1_everyday_readiness + 50% scale_physical_ai_index",
+            "quadrant_x": "scale_physical_ai_index",
+            "quadrant_y": "scenario1_everyday_readiness",
+            "quadrant_median_scale": round(mx2, 3),
+            "quadrant_median_scenario1": round(my2, 3),
+            "quadrant_counts": two["quadrant"].value_counts().to_dict(),
+            "top10_scenario1": two.sort_values("scenario1_rank")["country"].head(10).tolist(),
+            "top10_scenario2": two.sort_values("scenario2_rank")["country"].head(10).tolist(),
         },
         "top10_scale": res.sort_values("scale_rank")["country"].head(10).tolist(),
         "top10_dual_track": res.sort_values("dual_track_rank")["country"].head(10).tolist(),
@@ -262,6 +326,15 @@ def main() -> None:
           metrics["spearman_scale_vs_scale_with_robot_density"])
     print("top10 scale with robot density:", metrics["top10_scale_with_robot_density"])
     print("monotonic:", mono)
+    print("\n=== SCENARIO 1: EVERYDAY READINESS PER PERSON ===")
+    print(two.sort_values("scenario1_rank")[["scenario1_rank", "country", "scenario1_everyday_readiness",
+                                             "composite_primary", "supervised_ens_28feat"]].round(2).head(10).to_string(index=False))
+    print("\n=== SCENARIO 2: DUAL-TRACK SCALE & READINESS ===")
+    print(two.sort_values("scenario2_rank")[["scenario2_rank", "country", "scenario2_dual_track",
+                                             "scenario1_everyday_readiness", "scale_physical_ai_index", "quadrant"]].round(2).head(10).to_string(index=False))
+    print("\n=== TWO-SCENARIO QUADRANTS ===")
+    for q in ["Dual Abundance Leaders", "Per-Capita Pioneers", "Scale Powerhouses", "Emerging"]:
+        print(q + ":", ", ".join(two[two.quadrant == q].sort_values("scenario2_rank")["country"]))
 
 
 if __name__ == "__main__":
